@@ -47,6 +47,7 @@
 <div class="account-name" id="accountEmail">حسابي</div>
 <button class="btn ghost" onclick="openModal('codeModal');toggleAccount(false)">تفعيل اشتراك بكود</button>
 <button class="btn ghost" onclick="showSubscription();toggleAccount(false)">حالة الاشتراك</button>
+<button class="btn gold hidden" id="adminMenuBtn" onclick="openAdminPanel();toggleAccount(false)">لوحة الإدارة</button>
 <button class="btn ghost" onclick="logoutUser()">تسجيل الخروج</button>
 </div></nav></header>
 <main class="wrap" id="home">
@@ -74,6 +75,7 @@
 
 <div class="modal" id="codeModal"><div class="dialog"><button class="close" onclick="closeModal('codeModal')">×</button><h3>تفعيل كود الاشتراك</h3><p>أدخل الكود الذي حصلت عليه لتفعيل عضوية VIP.</p><input class="field" id="activationCode" placeholder="أدخل كود الاشتراك"><button class="btn gold" style="width:100%" onclick="redeemCode()">تحقق من الكود</button><div id="codeMessage" class="status hidden"></div></div></div>
 <div class="modal" id="subscriptionModal"><div class="dialog"><button class="close" onclick="closeModal('subscriptionModal')">×</button><h3>اشتراكي</h3><p id="subscriptionStatus">لا توجد معلومات اشتراك.</p><button class="btn gold" style="width:100%" onclick="closeModal('subscriptionModal');openModal('codeModal')">تفعيل اشتراك بكود</button></div></div>
+<div class="modal" id="adminModal"><div class="dialog"><button class="close" onclick="closeModal('adminModal')">×</button><h3>لوحة إدارة جلغيف VIP</h3><p>إنشاء أكواد اشتراك جديدة. كل كود يستخدم مرة واحدة ويبدأ الاشتراك عند تفعيله.</p><label>مدة الاشتراك</label><select class="field" id="adminDuration"><option value="30">شهر واحد</option><option value="90">3 أشهر</option><option value="180">6 أشهر</option><option value="365">سنة</option></select><label>عدد الأكواد (1 إلى 50)</label><input class="field" id="adminQuantity" type="number" min="1" max="50" value="1"><button class="btn gold" style="width:100%" id="generateCodesBtn" onclick="generateVipCodes()">إنشاء الأكواد</button><div id="adminMessage" class="status hidden"></div><div id="generatedCodesWrap" class="hidden"><p>احتفظ بالأكواد الآن؛ لن تظهر مرة أخرى بعد إغلاق هذه النافذة.</p><textarea class="field" id="generatedCodes" rows="7" readonly></textarea><button class="btn ghost" style="width:100%" onclick="copyGeneratedCodes()">نسخ الأكواد</button></div></div></div>
 <div class="modal" id="playerModal"><div class="dialog" style="width:min(850px,100%)"><button class="close" onclick="closeModal('playerModal')">×</button><h3 id="playerTitle">المشاهدة</h3><div id="playerArea" class="status">مصدر المشاهدة غير مضاف.</div></div></div>
 
 <script>
@@ -116,7 +118,7 @@ function showAuthView(view){
 function openAuth(view="login"){showAuthView(view);openModal("authModal")}
 function toggleAccount(force){const m=document.getElementById("accountMenu");if(force===false)m.classList.add("hidden");else m.classList.toggle("hidden")}
 function setLoggedIn(user){currentUser=user;document.getElementById("guestActions").classList.add("hidden");document.getElementById("userActions").classList.remove("hidden");document.getElementById("accountEmail").textContent=user.email||"حسابي";}
-function setLoggedOut(){currentUser=null;currentProfile=null;document.getElementById("guestActions").classList.remove("hidden");document.getElementById("userActions").classList.add("hidden");document.getElementById("accountMenu").classList.add("hidden")}
+function setLoggedOut(){currentUser=null;currentProfile=null;document.getElementById("guestActions").classList.remove("hidden");document.getElementById("userActions").classList.add("hidden");document.getElementById("accountMenu").classList.add("hidden");document.getElementById("adminMenuBtn").classList.add("hidden")}
 async function signup(){
  if(!sb){setMessage("authMessage","اربط Supabase أولاً بإضافة رابط المشروع ومفتاح anon في أعلى الملف.","error");return}
  const email=document.getElementById("signupEmail").value.trim(),pass=document.getElementById("signupPassword").value,pass2=document.getElementById("signupPassword2").value;
@@ -133,7 +135,7 @@ async function verifySignup(){
  if(!email||!token){setMessage("authMessage","أدخل البريد ورمز التحقق.","error");return}
  const {data,error}=await sb.auth.verifyOtp({email,token,type:"signup"});
  if(error){setMessage("authMessage",error.message,"error");return}
- setLoggedIn(data.user);closeModal("authModal");alert("تم تأكيد البريد وإنشاء الحساب بنجاح.");
+ setLoggedIn(data.user);await loadProfile();closeModal("authModal");alert("تم تأكيد البريد وإنشاء الحساب بنجاح.");
 }
 async function resendSignupCode(){
  if(!sb){setMessage("authMessage","Supabase غير مربوط.","error");return}
@@ -146,7 +148,7 @@ async function login(){
  const email=document.getElementById("loginEmail").value.trim(),password=document.getElementById("loginPassword").value;
  const {data,error}=await sb.auth.signInWithPassword({email,password});
  if(error){setMessage("authMessage",error.message,"error");return}
- setLoggedIn(data.user);closeModal("authModal");
+ setLoggedIn(data.user);await loadProfile();closeModal("authModal");
 }
 async function sendReset(){
  if(!sb){setMessage("authMessage","Supabase غير مربوط.","error");return}
@@ -166,8 +168,22 @@ async function updatePassword(){
 async function logoutUser(){if(sb)await sb.auth.signOut();setLoggedOut()}
 async function loadProfile(){
  if(!sb||!currentUser)return;
- const {data}=await sb.from("profiles").select("is_admin").eq("id",currentUser.id).maybeSingle();currentProfile=data||null;
+ const {data}=await sb.from("profiles").select("is_admin").eq("id",currentUser.id).maybeSingle();currentProfile=data||null;document.getElementById("adminMenuBtn").classList.toggle("hidden",!currentProfile?.is_admin);
 }
+function openAdminPanel(){if(!currentUser){openAuth("login");return}if(!currentProfile?.is_admin){alert("هذه الصفحة للمدير فقط.");return}document.getElementById("adminMessage").className="status hidden";document.getElementById("generatedCodesWrap").classList.add("hidden");document.getElementById("generatedCodes").value="";openModal("adminModal");}
+async function generateVipCodes(){
+ if(!sb||!currentUser||!currentProfile?.is_admin){setMessage("adminMessage","غير مصرح أو لم يتم تسجيل الدخول.","error");return}
+ const duration=Number(document.getElementById("adminDuration").value),quantity=Number(document.getElementById("adminQuantity").value);
+ if(!Number.isInteger(quantity)||quantity<1||quantity>50){setMessage("adminMessage","اختر عدداً بين 1 و50.","error");return}
+ const btn=document.getElementById("generateCodesBtn");btn.disabled=true;btn.textContent="جارٍ إنشاء الأكواد…";
+ const {data,error}=await sb.rpc("admin_create_subscription_codes",{p_duration_days:duration,p_quantity:quantity});
+ btn.disabled=false;btn.textContent="إنشاء الأكواد";
+ if(error){setMessage("adminMessage","تعذر إنشاء الأكواد: "+error.message,"error");return}
+ const codes=(data||[]).map(x=>x.code).filter(Boolean);
+ if(!codes.length){setMessage("adminMessage","لم يتم استلام أكواد من قاعدة البيانات. تحقق من إعداد SQL.","error");return}
+ document.getElementById("generatedCodes").value=codes.join("\n");document.getElementById("generatedCodesWrap").classList.remove("hidden");setMessage("adminMessage",`تم إنشاء ${codes.length} كود بنجاح. انسخها واحفظها الآن.`,"ok");
+}
+async function copyGeneratedCodes(){const v=document.getElementById("generatedCodes").value;if(!v)return;try{await navigator.clipboard.writeText(v);setMessage("adminMessage","تم نسخ الأكواد.","ok")}catch(e){document.getElementById("generatedCodes").select();setMessage("adminMessage","حدد الأكواد وانسخها يدوياً.","ok")}}
 async function redeemCode(){
  if(!sb){setMessage("codeMessage","Supabase غير مربوط بعد. لا يمكن تفعيل الأكواد قبل إعداد قاعدة البيانات.","error");return}
  if(!currentUser){closeModal("codeModal");openAuth("login");return}
