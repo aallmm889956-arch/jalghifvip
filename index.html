@@ -79,8 +79,8 @@
 <script>
 /* ضع بيانات مشروع Supabase الخاص بجلغيف VIP هنا بعد إنشائه.
    لا تضع Service Role Key في هذا الملف أبداً. */
-const SUPABASE_URL = "YOUR_SUPABASE_URL";
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+const SUPABASE_URL = "https://bbtoszmvhcziwuctreth.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_SsMNrvHJ-3TGWKLBjdxmGw_cv9Pdf6O";
 let sb = null, currentUser = null, currentProfile = null;
 const hasSupabase = () => window.supabase && SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_") && !SUPABASE_ANON_KEY.includes("YOUR_");
 if (hasSupabase()) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
