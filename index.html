@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09070f">
+<title>جلغيف VIP | عالم المشاهدة</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#09070f;--panel:#15101e;--panel2:#21172d;--purple:#8b45d6;--purple2:#b56af0;--gold:#e6c477;--muted:#aaa2b5;--line:#30243d;--white:#fff;--green:#67d6a0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--white);font-family:Tahoma,Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer}
+.top{position:sticky;top:0;z-index:10;background:#09070fee;border-bottom:1px solid #251a31;backdrop-filter:blur(14px)}
+.nav{max-width:1250px;margin:auto;padding:14px 22px;display:flex;align-items:center;gap:22px;position:relative}
+.logo{font-size:25px;font-weight:900;white-space:nowrap;color:#fff}.logo b{color:var(--gold)}
+.links{display:flex;gap:20px;align-items:center;flex:1}.links a{color:#d8d0e1;text-decoration:none;font-size:14px}.links a:hover{color:var(--gold)}
+.actions{display:flex;gap:9px;align-items:center}.btn{border:0;border-radius:11px;padding:10px 16px;color:white;background:linear-gradient(135deg,#8b45d6,#57248d);font-weight:700}.btn.gold{background:linear-gradient(135deg,#f0d99b,#b88b39);color:#21170a}.btn.ghost{background:#21182b;border:1px solid var(--line)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.wrap{max-width:1250px;margin:auto;padding:0 22px}.hero{min-height:430px;margin:25px auto 35px;border:1px solid #3a294b;border-radius:24px;overflow:hidden;position:relative;background:radial-gradient(ellipse at 78% 35%,#69319b77,transparent 35%),linear-gradient(110deg,#0a0710 15%,#241132 62%,#110b1c);display:flex;align-items:center;padding:45px}
+.hero:after{content:'VIP';position:absolute;left:8%;top:8%;font-size:clamp(100px,20vw,230px);font-weight:900;color:#ffffff09;letter-spacing:-12px}.hero-content{position:relative;z-index:1;max-width:600px}
+.eyebrow{color:var(--gold);font-size:13px;letter-spacing:1px}.hero h1{font-size:clamp(32px,5vw,58px);line-height:1.2;margin:14px 0}.hero p{color:#d0c6d9;line-height:1.9;max-width:520px}
+.hero-buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.chip{border:1px solid #5b3b70;border-radius:30px;padding:6px 12px;color:#e5d8ef;font-size:12px}
+.section{margin:34px 0}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.section h2{font-size:21px;margin:0}.section-head small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:15px}.poster{border:1px solid #2b2035;border-radius:15px;overflow:hidden;background:var(--panel);transition:.2s;cursor:pointer;min-width:0}.poster:hover{transform:translateY(-4px);border-color:#8050a7}
+.art{height:210px;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;padding:15px;background:radial-gradient(circle at 70% 20%,#a65ad0,transparent 35%),linear-gradient(145deg,#2b1740,#0c0912 75%);background-size:cover;background-position:center}
+.art:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#09070fbb,transparent 70%)}.art strong{font-size:19px;text-shadow:0 2px 12px #000;position:relative;z-index:1}
+.tag{position:absolute;top:10px;right:10px;background:#d8b66d;color:#20170a;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:bold;z-index:2}.tag.free{background:#d9d9df;color:#222}
+.poster-info{padding:11px}.poster-info b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.poster-info small{color:var(--muted);display:block;margin-top:7px;font-size:11px}
+.empty{border:1px dashed #493657;border-radius:16px;padding:25px;text-align:center;color:var(--muted);grid-column:1/-1}
+.footer{border-top:1px solid var(--line);margin-top:60px;padding:28px 20px;text-align:center;color:var(--muted);font-size:12px}
+.modal{position:fixed;inset:0;background:#000c;z-index:30;display:none;align-items:center;justify-content:center;padding:18px;overflow:auto}.modal.show{display:flex}.dialog{width:min(450px,100%);background:#171020;border:1px solid #49345c;border-radius:20px;padding:23px;box-shadow:0 20px 80px #000;max-height:92vh;overflow:auto}
+.dialog h3{margin:0 0 10px}.dialog p{color:var(--muted);font-size:13px;line-height:1.7}.field{width:100%;margin:8px 0 13px;padding:13px;border-radius:10px;border:1px solid #453450;background:#0d0913;color:#fff;outline:none}.field:focus{border-color:var(--purple2)}
+.dialog-actions{display:flex;gap:9px;margin-top:14px}.dialog-actions button{flex:1}.close{float:left;background:none;border:0;color:#cfc4d7;font-size:22px}.search{max-width:260px;background:#171020;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:#fff;width:100%}
+.notice{font-size:12px;color:#bdb1c8;line-height:1.8;margin-top:12px}.hidden{display:none!important}.account-menu{position:absolute;left:22px;top:68px;width:235px;background:#171020;border:1px solid #49345c;border-radius:14px;padding:10px;box-shadow:0 15px 45px #0009;z-index:20}
+.account-menu button{display:block;width:100%;text-align:right;margin:4px 0}.account-name{color:var(--gold);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.auth-tabs{display:flex;gap:8px;margin:15px 0}.auth-tabs button{flex:1}.text-btn{border:0;background:none;color:var(--gold);padding:7px 0;font-size:13px}.status{padding:11px;border-radius:10px;background:#24182f;color:#e7d9f3;font-size:13px;line-height:1.7;margin:10px 0}.status.error{background:#3a171d;color:#ffc3c8}.status.ok{background:#123225;color:#b9f4d4}
+.stream-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.stream{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}.stream strong{display:block;margin-bottom:8px}.stream small{color:var(--muted);line-height:1.8}.pill{display:inline-block;border-radius:20px;padding:4px 9px;font-size:11px;background:#342341;color:#e6d5f2;margin-bottom:9px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.art{height:190px}.links{gap:12px}}
+@media(max-width:620px){.nav{padding:12px 14px;gap:12px;flex-wrap:wrap}.logo{font-size:22px}.links{order:3;flex-basis:100%;overflow:auto;padding:5px 0}.links a{white-space:nowrap}.actions{margin-right:auto}.actions .btn{padding:9px 11px;font-size:12px}.wrap{padding:0 14px}.hero{min-height:390px;padding:26px 22px;margin-top:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.art{height:210px}.section h2{font-size:18px}.search{max-width:145px}.stream-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><nav class="nav">
+<div class="logo">جلغيف <b>VIP</b></div>
+<div class="links"><a href="#home">الرئيسية</a><a href="#series">المسلسلات</a><a href="#movies">الأفلام</a><a href="#free">مجاني</a><a href="#vip">VIP</a><a href="#live">البث المباشر</a></div>
+<div class="actions" id="guestActions"><button class="btn gold" onclick="openAuth('login')">تسجيل الدخول</button></div>
+<div class="actions hidden" id="userActions"><button class="btn gold" onclick="toggleAccount()">حسابي ▾</button></div>
+<div class="account-menu hidden" id="accountMenu">
+<div class="account-name" id="accountEmail">حسابي</div>
+<button class="btn ghost" onclick="openModal('codeModal');toggleAccount(false)">تفعيل اشتراك بكود</button>
+<button class="btn ghost" onclick="showSubscription();toggleAccount(false)">حالة الاشتراك</button>
+<button class="btn ghost" onclick="logoutUser()">تسجيل الخروج</button>
+</div></nav></header>
+<main class="wrap" id="home">
+<section class="hero"><div class="hero-content"><div class="eyebrow">عالمك الترفيهي في مكان واحد</div><h1>كل الحكايات<br><span style="color:var(--gold)">تبدأ من هنا</span></h1><p>اكتشف عالماً من الأفلام والمسلسلات، وتابع جديدك في تجربة مشاهدة عربية بتصميم أنيق.</p><div class="hero-buttons"><button class="btn gold" onclick="document.getElementById('series').scrollIntoView({behavior:'smooth'})">اكتشف المكتبة</button><button class="btn ghost" onclick="openModal('codeModal')">لديّ كود اشتراك</button></div><div class="chips"><span class="chip">مسلسلات عربية</span><span class="chip">أفلام عالمية</span><span class="chip">محتوى مجاني وVIP</span></div></div></section>
+<section class="section" id="series"><div class="section-head"><h2>المسلسلات</h2><input class="search" id="search" placeholder="ابحث عن مسلسل أو فيلم..." oninput="filterCards()"></div><div class="grid" id="seriesGrid"><div class="empty">يتم تحميل المكتبة…</div></div></section>
+<section class="section" id="movies"><div class="section-head"><h2>الأفلام</h2><small>اكتشف عناوين جديدة</small></div><div class="grid" id="moviesGrid"><div class="empty">يتم تحميل المكتبة…</div></div></section>
+<section class="section" id="free"><div class="section-head"><h2>مشاهدة مجانية</h2><small>متاح للجميع</small></div><div class="grid" id="freeGrid"></div></section>
+<section class="section" id="vip"><div class="section-head"><h2>عالم VIP</h2><small style="color:var(--gold)">للمشتركين</small></div><div class="grid" id="vipGrid"></div></section>
+<section class="section" id="live"><div class="section-head"><h2>البث المباشر</h2><small>بثوث تملك حق عرضها</small></div><div class="stream-grid" id="streamsGrid"><div class="empty">لا توجد بثوث مضافة حالياً.</div></div></section>
+</main>
+<footer class="footer">© 2026 جلغيف VIP — جميع الحقوق محفوظة<br>منصة مستقلة لعرض المحتوى المرخّص والمتاح قانونياً.</footer>
+
+<!-- Auth -->
+<div class="modal" id="authModal"><div class="dialog"><button class="close" onclick="closeModal('authModal')">×</button>
+<h3 id="authTitle">تسجيل الدخول</h3><p id="authDesc">ادخل إلى حسابك لمتابعة اشتراكك.</p>
+<div class="auth-tabs" id="authTabs"><button class="btn gold" id="tabLogin" onclick="showAuthView('login')">تسجيل الدخول</button><button class="btn ghost" id="tabSignup" onclick="showAuthView('signup')">إنشاء حساب</button></div>
+<div id="loginView"><input class="field" id="loginEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email"><input class="field" id="loginPassword" type="password" placeholder="كلمة المرور" autocomplete="current-password"><button class="btn gold" style="width:100%" onclick="login()">تسجيل الدخول</button><button class="text-btn" onclick="showAuthView('forgot')">نسيت كلمة المرور؟</button></div>
+<div id="signupView" class="hidden"><input class="field" id="signupEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email"><input class="field" id="signupPassword" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)" autocomplete="new-password"><input class="field" id="signupPassword2" type="password" placeholder="تأكيد كلمة المرور" autocomplete="new-password"><button class="btn gold" style="width:100%" onclick="signup()">إنشاء حساب وإرسال رمز التحقق</button></div>
+<div id="verifyView" class="hidden"><input class="field" id="verifyEmail" type="email" placeholder="البريد الإلكتروني"><input class="field" id="verifyCode" inputmode="numeric" autocomplete="one-time-code" placeholder="رمز التحقق المرسل إلى بريدك"><button class="btn gold" style="width:100%" onclick="verifySignup()">تأكيد البريد الإلكتروني</button><button class="text-btn" onclick="resendSignupCode()">إعادة إرسال الرمز</button></div>
+<div id="forgotView" class="hidden"><input class="field" id="forgotEmail" type="email" placeholder="البريد الإلكتروني"><button class="btn gold" style="width:100%" onclick="sendReset()">إرسال رابط استعادة كلمة المرور</button></div>
+<div id="updatePasswordView" class="hidden"><input class="field" id="newPassword" type="password" placeholder="كلمة المرور الجديدة"><input class="field" id="newPassword2" type="password" placeholder="تأكيد كلمة المرور الجديدة"><button class="btn gold" style="width:100%" onclick="updatePassword()">حفظ كلمة المرور الجديدة</button></div>
+<div id="authMessage" class="status hidden" role="status"></div>
+<div class="notice">يلزم إعداد Supabase وقالب البريد الإلكتروني لإرسال رموز التحقق ورسائل الاستعادة فعلياً.</div>
+</div></div>
+
+<div class="modal" id="codeModal"><div class="dialog"><button class="close" onclick="closeModal('codeModal')">×</button><h3>تفعيل كود الاشتراك</h3><p>أدخل الكود الذي حصلت عليه لتفعيل عضوية VIP.</p><input class="field" id="activationCode" placeholder="أدخل كود الاشتراك"><button class="btn gold" style="width:100%" onclick="redeemCode()">تحقق من الكود</button><div id="codeMessage" class="status hidden"></div></div></div>
+<div class="modal" id="subscriptionModal"><div class="dialog"><button class="close" onclick="closeModal('subscriptionModal')">×</button><h3>اشتراكي</h3><p id="subscriptionStatus">لا توجد معلومات اشتراك.</p><button class="btn gold" style="width:100%" onclick="closeModal('subscriptionModal');openModal('codeModal')">تفعيل اشتراك بكود</button></div></div>
+<div class="modal" id="playerModal"><div class="dialog" style="width:min(850px,100%)"><button class="close" onclick="closeModal('playerModal')">×</button><h3 id="playerTitle">المشاهدة</h3><div id="playerArea" class="status">مصدر المشاهدة غير مضاف.</div></div></div>
+
+<script>
+/* ضع بيانات مشروع Supabase الخاص بجلغيف VIP هنا بعد إنشائه.
+   لا تضع Service Role Key في هذا الملف أبداً. */
+const SUPABASE_URL = "YOUR_SUPABASE_URL";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+let sb = null, currentUser = null, currentProfile = null;
+const hasSupabase = () => window.supabase && SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_") && !SUPABASE_ANON_KEY.includes("YOUR_");
+if (hasSupabase()) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const demoData = {
+ series:[
+  {id:"d1",title:"حكايات المدينة",kind:"tv",year:"2025",genre:"دراما",poster:"",access:"free"},
+  {id:"d2",title:"على حافة الزمن",kind:"tv",year:"2026",genre:"تشويق",poster:"",access:"vip"},
+  {id:"d3",title:"ليالي الخليج",kind:"tv",year:"2025",genre:"خليجي",poster:"",access:"free"},
+  {id:"d4",title:"ظل الحكاية",kind:"tv",year:"2026",genre:"غموض",poster:"",access:"vip"}
+ ],
+ movies:[
+  {id:"m1",title:"رحلة بعيدة",kind:"movie",year:"2026",genre:"دراما",poster:"",access:"vip"},
+  {id:"m2",title:"ليلة أخيرة",kind:"movie",year:"2025",genre:"تشويق",poster:"",access:"free"},
+  {id:"m3",title:"خلف الأبواب",kind:"movie",year:"2026",genre:"غموض",poster:"",access:"vip"},
+  {id:"m4",title:"بداية جديدة",kind:"movie",year:"2024",genre:"دراما",poster:"",access:"free"}
+ ]
+};
+let catalog = [...demoData.series,...demoData.movies], streams = [];
+function escapeHTML(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function openModal(id){document.getElementById(id).classList.add("show")}
+function closeModal(id){document.getElementById(id).classList.remove("show")}
+function setMessage(id,msg,type=""){const el=document.getElementById(id);el.textContent=msg;el.className="status"+(type?" "+type:"");}
+function clearAuthMessage(){const el=document.getElementById("authMessage");el.className="status hidden";el.textContent="";}
+function showAuthView(view){
+ clearAuthMessage();
+ ["login","signup","verify","forgot","updatePassword"].forEach(v=>document.getElementById(v+"View").classList.toggle("hidden",v!==view));
+ document.getElementById("authTabs").classList.toggle("hidden",!["login","signup"].includes(view));
+ const titles={login:["تسجيل الدخول","ادخل إلى حسابك لمتابعة اشتراكك."],signup:["إنشاء حساب","أنشئ حساباً ببريدك الإلكتروني وكلمة مرور."],verify:["تأكيد البريد الإلكتروني","أدخل رمز التحقق الذي وصلك على بريدك."],forgot:["نسيت كلمة المرور","سنرسل لك رابطاً آمناً لاستعادة كلمة المرور."],updatePassword:["تعيين كلمة مرور جديدة","اختر كلمة مرور جديدة لحسابك."]};
+ document.getElementById("authTitle").textContent=titles[view][0];document.getElementById("authDesc").textContent=titles[view][1];
+ document.getElementById("tabLogin").className=view==="login"?"btn gold":"btn ghost";document.getElementById("tabSignup").className=view==="signup"?"btn gold":"btn ghost";
+}
+function openAuth(view="login"){showAuthView(view);openModal("authModal")}
+function toggleAccount(force){const m=document.getElementById("accountMenu");if(force===false)m.classList.add("hidden");else m.classList.toggle("hidden")}
+function setLoggedIn(user){currentUser=user;document.getElementById("guestActions").classList.add("hidden");document.getElementById("userActions").classList.remove("hidden");document.getElementById("accountEmail").textContent=user.email||"حسابي";}
+function setLoggedOut(){currentUser=null;currentProfile=null;document.getElementById("guestActions").classList.remove("hidden");document.getElementById("userActions").classList.add("hidden");document.getElementById("accountMenu").classList.add("hidden")}
+async function signup(){
+ if(!sb){setMessage("authMessage","اربط Supabase أولاً بإضافة رابط المشروع ومفتاح anon في أعلى الملف.","error");return}
+ const email=document.getElementById("signupEmail").value.trim(),pass=document.getElementById("signupPassword").value,pass2=document.getElementById("signupPassword2").value;
+ if(!email||!pass){setMessage("authMessage","أدخل البريد الإلكتروني وكلمة المرور.","error");return}
+ if(pass.length<8){setMessage("authMessage","كلمة المرور يجب أن تكون 8 أحرف على الأقل.","error");return}
+ if(pass!==pass2){setMessage("authMessage","كلمتا المرور غير متطابقتين.","error");return}
+ const {error}=await sb.auth.signUp({email,password:pass});
+ if(error){setMessage("authMessage",error.message,"error");return}
+ document.getElementById("verifyEmail").value=email;showAuthView("verify");setMessage("authMessage","تم إرسال رسالة التحقق. افتح بريدك وخذ رمز التحقق المكوّن من 6 أرقام.","ok");
+}
+async function verifySignup(){
+ if(!sb){setMessage("authMessage","Supabase غير مربوط.","error");return}
+ const email=document.getElementById("verifyEmail").value.trim(),token=document.getElementById("verifyCode").value.trim();
+ if(!email||!token){setMessage("authMessage","أدخل البريد ورمز التحقق.","error");return}
+ const {data,error}=await sb.auth.verifyOtp({email,token,type:"signup"});
+ if(error){setMessage("authMessage",error.message,"error");return}
+ setLoggedIn(data.user);closeModal("authModal");alert("تم تأكيد البريد وإنشاء الحساب بنجاح.");
+}
+async function resendSignupCode(){
+ if(!sb){setMessage("authMessage","Supabase غير مربوط.","error");return}
+ const email=document.getElementById("verifyEmail").value.trim();
+ const {error}=await sb.auth.resend({type:"signup",email});
+ setMessage("authMessage",error?error.message:"تمت إعادة إرسال رسالة التحقق.",error?"error":"ok");
+}
+async function login(){
+ if(!sb){setMessage("authMessage","اربط Supabase أولاً لتفعيل تسجيل الدخول الحقيقي.","error");return}
+ const email=document.getElementById("loginEmail").value.trim(),password=document.getElementById("loginPassword").value;
+ const {data,error}=await sb.auth.signInWithPassword({email,password});
+ if(error){setMessage("authMessage",error.message,"error");return}
+ setLoggedIn(data.user);closeModal("authModal");
+}
+async function sendReset(){
+ if(!sb){setMessage("authMessage","Supabase غير مربوط.","error");return}
+ const email=document.getElementById("forgotEmail").value.trim();if(!email){setMessage("authMessage","أدخل بريدك الإلكتروني.","error");return}
+ const redirectTo=location.origin+location.pathname;
+ const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo});
+ setMessage("authMessage",error?error.message:"إذا كان البريد مسجلاً، ستصلك رسالة استعادة كلمة المرور. افتح الرابط ثم عيّن كلمة مرور جديدة.",error?"error":"ok");
+}
+async function updatePassword(){
+ if(!sb){setMessage("authMessage","Supabase غير مربوط.","error");return}
+ const p=document.getElementById("newPassword").value,p2=document.getElementById("newPassword2").value;
+ if(p.length<8||p!==p2){setMessage("authMessage","تأكد من تطابق كلمتي المرور وأنهما 8 أحرف على الأقل.","error");return}
+ const {error}=await sb.auth.updateUser({password:p});
+ if(error){setMessage("authMessage",error.message,"error");return}
+ setMessage("authMessage","تم تحديث كلمة المرور بنجاح.","ok");
+}
+async function logoutUser(){if(sb)await sb.auth.signOut();setLoggedOut()}
+async function loadProfile(){
+ if(!sb||!currentUser)return;
+ const {data}=await sb.from("profiles").select("is_admin").eq("id",currentUser.id).maybeSingle();currentProfile=data||null;
+}
+async function redeemCode(){
+ if(!sb){setMessage("codeMessage","Supabase غير مربوط بعد. لا يمكن تفعيل الأكواد قبل إعداد قاعدة البيانات.","error");return}
+ if(!currentUser){closeModal("codeModal");openAuth("login");return}
+ const code=document.getElementById("activationCode").value.trim().toUpperCase();
+ if(!code){setMessage("codeMessage","اكتب كود الاشتراك.","error");return}
+ const {data,error}=await sb.rpc("redeem_subscription_code",{p_code:code});
+ if(error){setMessage("codeMessage",error.message,"error");return}
+ setMessage("codeMessage",data?.message||"تم تفعيل الاشتراك بنجاح.","ok");
+}
+async function showSubscription(){
+ if(!sb||!currentUser){document.getElementById("subscriptionStatus").textContent="سجّل الدخول أولاً، ثم اربط قاعدة البيانات لعرض اشتراكك.";openModal("subscriptionModal");return}
+ const {data,error}=await sb.from("subscriptions").select("starts_at,expires_at,status").eq("user_id",currentUser.id).eq("status","active").order("expires_at",{ascending:false}).limit(1).maybeSingle();
+ document.getElementById("subscriptionStatus").textContent=error?"تعذر جلب حالة الاشتراك.":data?`اشتراكك فعال حتى ${new Date(data.expires_at).toLocaleDateString("ar-SA")}`:"لا يوجد اشتراك VIP فعال حالياً.";
+ openModal("subscriptionModal");
+}
+function card(item){
+ const access=item.access==="vip"?"VIP":"مجاني",poster=item.poster_path?`https://image.tmdb.org/t/p/w500${item.poster_path}`:(item.poster||"");
+ const style=poster?`style="background-image:url('${escapeHTML(poster)}')"`:"";
+ return `<article class="poster" data-title="${escapeHTML((item.title||"").toLowerCase())}" onclick="openContent('${escapeHTML(item.id)}')"><div class="art" ${style}><span class="tag ${item.access==="vip"?"":"free"}">${access}</span><strong>${escapeHTML(item.title||"بدون عنوان")}</strong></div><div class="poster-info"><b>${escapeHTML(item.title||"بدون عنوان")}</b><small>${escapeHTML(item.year||"")} · ${escapeHTML(item.genre||item.kind||"")}</small></div></article>`;
+}
+function renderCatalog(){
+ const s=catalog.filter(x=>x.kind==="tv"),m=catalog.filter(x=>x.kind==="movie"),f=catalog.filter(x=>x.access!=="vip"),v=catalog.filter(x=>x.access==="vip");
+ document.getElementById("seriesGrid").innerHTML=s.map(card).join("")||'<div class="empty">لا توجد مسلسلات حالياً.</div>';
+ document.getElementById("moviesGrid").innerHTML=m.map(card).join("")||'<div class="empty">لا توجد أفلام حالياً.</div>';
+ document.getElementById("freeGrid").innerHTML=f.map(card).join("")||'<div class="empty">لا يوجد محتوى مجاني حالياً.</div>';
+ document.getElementById("vipGrid").innerHTML=v.map(card).join("")||'<div class="empty">لا يوجد محتوى VIP حالياً.</div>';
+}
+function filterCards(){const q=document.getElementById("search").value.toLowerCase();document.querySelectorAll(".poster").forEach(c=>c.classList.toggle("hidden",!c.dataset.title.includes(q)))}
+async function loadCatalog(){
+ if(!sb){renderCatalog();return}
+ const {data,error}=await sb.from("content").select("id,title,kind,release_year,genre,poster_path,access,stream_url").eq("is_published",true).order("created_at",{ascending:false}).limit(300);
+ if(!error&&data?.length){catalog=data.map(x=>({...x,year:x.release_year,genre:x.genre,access:x.access,kind:x.kind}));renderCatalog()}
+ else renderCatalog();
+ const {data:live}=await sb.from("live_streams").select("id,title,description,access,stream_url").eq("is_published",true).order("created_at",{ascending:false});
+ streams=live||[];renderStreams();
+}
+function openContent(id){
+ const item=catalog.find(x=>String(x.id)===String(id));if(!item)return;
+ if(item.access==="vip"&&!isVipActive()){alert("هذا المحتوى للمشتركين فقط. فعّل اشتراك VIP من حسابك.");if(!currentUser)openAuth("login");else openModal("codeModal");return}
+ document.getElementById("playerTitle").textContent=item.title;
+ const area=document.getElementById("playerArea");
+ if(item.stream_url){area.innerHTML=`<video controls playsinline style="width:100%;max-height:65vh;background:#000" src="${escapeHTML(item.stream_url)}"></video>`}
+ else area.textContent="لا يوجد رابط تشغيل مضاف لهذا العنوان حتى الآن. سيتم تفعيل المشاهدة عند إضافة مصدر بث مرخّص.";
+ openModal("playerModal");
+}
+function isVipActive(){return !!(currentUser&&window.__vipActive)}
+function renderStreams(){
+ const el=document.getElementById("streamsGrid");
+ if(!streams.length){el.innerHTML='<div class="empty">لا توجد بثوث مضافة حالياً.</div>';return}
+ el.innerHTML=streams.map(s=>`<article class="stream"><span class="pill">${s.access==="vip"?"VIP":"مجاني"}</span><strong>${escapeHTML(s.title)}</strong><small>${escapeHTML(s.description||"بث مباشر")}</small><p><button class="btn gold" onclick="playStream('${escapeHTML(s.id)}')">مشاهدة البث</button></p></article>`).join("");
+}
+function playStream(id){const s=streams.find(x=>String(x.id)===String(id));if(!s)return;if(s.access==="vip"&&!isVipActive()){alert("هذا البث للمشتركين فقط.");return}document.getElementById("playerTitle").textContent=s.title;document.getElementById("playerArea").innerHTML=s.stream_url?`<video controls autoplay playsinline style="width:100%;max-height:65vh;background:#000" src="${escapeHTML(s.stream_url)}"></video>`:"لم تتم إضافة رابط البث المرخّص.";openModal("playerModal")}
+async function init(){
+ if(!sb){renderCatalog();return}
+ const {data:{session}}=await sb.auth.getSession();
+ if(session){setLoggedIn(session.user);await loadProfile()}
+ sb.auth.onAuthStateChange(async(_event,session)=>{if(session){setLoggedIn(session.user);await loadProfile()}else setLoggedOut()});
+ const params=new URLSearchParams(location.hash.slice(1));
+ if(params.get("type")==="recovery"){openAuth("updatePassword")}
+ await loadCatalog();
+ if(currentUser){const {data}=await sb.from("subscriptions").select("expires_at,status").eq("user_id",currentUser.id).eq("status","active").gt("expires_at",new Date().toISOString()).limit(1).maybeSingle();window.__vipActive=!!data}
+}
+init();
+</script>
+</body></html>
