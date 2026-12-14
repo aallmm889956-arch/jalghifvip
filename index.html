@@ -40,7 +40,7 @@
 <body>
 <header class="top"><nav class="nav">
 <div class="logo">جلغيف <b>VIP</b></div>
-<div class="links"><a href="#home">الرئيسية</a><a href="#series">المسلسلات</a><a href="#movies">الأفلام</a><a href="#free">مجاني</a><a href="#vip">VIP</a><a href="#live">البث المباشر</a></div>
+<div class="links"><a href="#home">الرئيسية</a><a href="#series">المسلسلات</a><a href="#movies">الأفلام</a><a href="#free">مجاني</a><a href="#vip">VIP</a><a href="#matches">المباريات</a><a href="#live">البث المباشر</a></div>
 <div class="actions" id="guestActions"><button class="btn gold" onclick="openAuth('login')">تسجيل الدخول</button></div>
 <div class="actions hidden" id="userActions"><button class="btn gold" onclick="toggleAccount()">حسابي ▾</button></div>
 <div class="account-menu hidden" id="accountMenu">
@@ -61,6 +61,14 @@
 <section class="section" id="vip"><div class="section-head"><h2>عالم VIP</h2><small style="color:var(--gold)">للمشتركين</small></div><div class="grid" id="vipGrid"></div></section>
 <section class="section hidden" id="watchlistSection"><div class="section-head"><h2>المشاهدة لاحقاً</h2><button class="btn ghost" onclick="hideFeatureSections()">إغلاق</button></div><div class="grid" id="watchlistGrid"></div></section>
 <section class="section hidden" id="continueSection"><div class="section-head"><h2>متابعة المشاهدة</h2><button class="btn ghost" onclick="hideFeatureSections()">إغلاق</button></div><div class="grid" id="continueGrid"></div></section>
+<section class="section" id="matches"><div class="section-head"><h2>قسم المباريات</h2><small style="color:var(--gold)">حصري لمشتركي VIP</small></div>
+<div class="stream-grid" id="matchesGrid">
+<article class="stream"><span class="pill">VIP</span><strong>الدوريات السعودية</strong><small>دوري روشن · دوري يلو · كأس الملك · السوبر السعودي</small></article>
+<article class="stream"><span class="pill">VIP</span><strong>البطولات الخليجية والآسيوية</strong><small>دوري أبطال آسيا · كأس الخليج · البطولات الخليجية</small></article>
+<article class="stream"><span class="pill">VIP</span><strong>المباريات العالمية والمنتخبات</strong><small>الدوريات العالمية · البطولات الدولية · مباريات المنتخبات</small></article>
+</div><div class="status" id="matchesStatus">قسم المباريات جاهز من ناحية الواجهة. ستظهر المواعيد والنتائج المباشرة بعد ربط مصدر بيانات رياضي مرخّص.</div>
+<div style="text-align:center;margin-top:14px" id="matchesAction"><button class="btn gold" onclick="openMatches()">دخول قسم المباريات</button></div>
+</section>
 <section class="section" id="live"><div class="section-head"><h2>البث المباشر</h2><small>بثوث تملك حق عرضها</small></div><div class="stream-grid" id="streamsGrid"><div class="empty">لا توجد بثوث مضافة حالياً.</div></div></section>
 </main>
 <footer class="footer">© 2026 جلغيف VIP — جميع الحقوق محفوظة<br>منصة مستقلة لعرض المحتوى المرخّص والمتاح قانونياً.</footer>
@@ -261,6 +269,11 @@ function openContent(id){
  openModal("playerModal");
 }
 function isVipActive(){return !!(currentUser&&window.__vipActive)}
+function openMatches(){
+ if(!currentUser){openAuth("login");return}
+ if(!isVipActive()){alert("قسم المباريات حصري لمشتركي VIP. فعّل اشتراكك أولاً.");openModal("codeModal");return}
+ setMessage("matchesStatus","تم فتح قسم المباريات. ستُعرض جداول المباريات والنتائج بعد ربط مصدر البيانات الرياضي.","ok");
+}
 function renderStreams(){
  const el=document.getElementById("streamsGrid");
  if(!streams.length){el.innerHTML='<div class="empty">لا توجد بثوث مضافة حالياً.</div>';return}
