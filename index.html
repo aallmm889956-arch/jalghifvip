@@ -76,7 +76,15 @@
 
 <div class="modal" id="codeModal"><div class="dialog"><button class="close" onclick="closeModal('codeModal')">×</button><h3>تفعيل كود الاشتراك</h3><p>أدخل الكود الذي حصلت عليه لتفعيل عضوية VIP.</p><input class="field" id="activationCode" placeholder="أدخل كود الاشتراك"><button class="btn gold" style="width:100%" onclick="redeemCode()">تحقق من الكود</button><div id="codeMessage" class="status hidden"></div></div></div>
 <div class="modal" id="subscriptionModal"><div class="dialog"><button class="close" onclick="closeModal('subscriptionModal')">×</button><h3>اشتراكي</h3><p id="subscriptionStatus">لا توجد معلومات اشتراك.</p><button class="btn gold" style="width:100%" onclick="closeModal('subscriptionModal');openModal('codeModal')">تفعيل اشتراك بكود</button></div></div>
-<div class="modal" id="adminModal"><div class="dialog"><button class="close" onclick="closeModal('adminModal')">×</button><h3>لوحة إدارة جلغيف VIP</h3><p>إنشاء أكواد اشتراك جديدة. كل كود يستخدم مرة واحدة ويبدأ الاشتراك عند تفعيله.</p><label>مدة الاشتراك</label><select class="field" id="adminDuration"><option value="30">شهر واحد</option><option value="90">3 أشهر</option><option value="180">6 أشهر</option><option value="365">سنة</option></select><label>عدد الأكواد (1 إلى 50)</label><input class="field" id="adminQuantity" type="number" min="1" max="50" value="1"><button class="btn gold" style="width:100%" id="generateCodesBtn" onclick="generateVipCodes()">إنشاء الأكواد</button><div id="adminMessage" class="status hidden"></div><div id="generatedCodesWrap" class="hidden"><p>احتفظ بالأكواد الآن؛ لن تظهر مرة أخرى بعد إغلاق هذه النافذة.</p><textarea class="field" id="generatedCodes" rows="7" readonly></textarea><button class="btn ghost" style="width:100%" onclick="copyGeneratedCodes()">نسخ الأكواد</button></div></div></div>
+<div class="modal" id="adminModal"><div class="dialog"><button class="close" onclick="closeModal('adminModal')">×</button><h3>لوحة إدارة جلغيف VIP</h3><p>إنشاء أكواد اشتراك جديدة. كل كود يستخدم مرة واحدة ويبدأ الاشتراك عند تفعيله.</p><label>مدة الاشتراك</label><select class="field" id="adminDuration"><option value="30">شهر واحد</option><option value="90">3 أشهر</option><option value="180">6 أشهر</option><option value="365">سنة</option></select><label>عدد الأكواد (1 إلى 50)</label><input class="field" id="adminQuantity" type="number" min="1" max="50" value="1"><button class="btn gold" style="width:100%" id="generateCodesBtn" onclick="generateVipCodes()">إنشاء الأكواد</button><div id="adminMessage" class="status hidden"></div><div id="generatedCodesWrap" class="hidden"><p>احتفظ بالأكواد الآن؛ لن تظهر مرة أخرى بعد إغلاق هذه النافذة.</p><textarea class="field" id="generatedCodes" rows="7" readonly></textarea><button class="btn ghost" style="width:100%" onclick="copyGeneratedCodes()">نسخ الأكواد</button></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+<h3>إلغاء اشتراك بواسطة الكود</h3><p>ابحث عن الكود الذي فعّله العميل لمعرفة الحساب المرتبط به، ثم يمكنك إلغاء اشتراكه نهائياً.</p>
+<input class="field" id="cancelLookupCode" placeholder="أدخل كود VIP الذي تم تفعيله" autocomplete="off">
+<button class="btn ghost" style="width:100%" id="lookupCodeBtn" onclick="lookupSubscriptionCode()">بحث عن الكود</button>
+<div id="cancelLookupResult" class="status hidden"></div>
+<button class="btn" style="width:100%;background:linear-gradient(135deg,#a83245,#6e1828);margin-top:8px;display:none" id="cancelSubscriptionBtn" onclick="cancelSubscriptionByCode()">إلغاء اشتراك هذا الحساب نهائياً</button>
+<div id="cancelSubscriptionMessage" class="status hidden"></div>
+</div></div>
 <div class="modal" id="playerModal"><div class="dialog" style="width:min(850px,100%)"><button class="close" onclick="closeModal('playerModal')">×</button><h3 id="playerTitle">المشاهدة</h3><div id="playerArea" class="status">مصدر المشاهدة غير مضاف.</div></div></div>
 
 <script>
@@ -171,7 +179,7 @@ async function loadProfile(){
  if(!sb||!currentUser)return;
  const {data}=await sb.from("profiles").select("is_admin").eq("id",currentUser.id).maybeSingle();currentProfile=data||null;document.getElementById("adminMenuBtn").classList.toggle("hidden",!currentProfile?.is_admin);
 }
-function openAdminPanel(){if(!currentUser){openAuth("login");return}if(!currentProfile?.is_admin){alert("هذه الصفحة للمدير فقط.");return}document.getElementById("adminMessage").className="status hidden";document.getElementById("generatedCodesWrap").classList.add("hidden");document.getElementById("generatedCodes").value="";openModal("adminModal");}
+function openAdminPanel(){if(!currentUser){openAuth("login");return}if(!currentProfile?.is_admin){alert("هذه الصفحة للمدير فقط.");return}document.getElementById("adminMessage").className="status hidden";document.getElementById("generatedCodesWrap").classList.add("hidden");document.getElementById("generatedCodes").value="";resetCancelLookup();openModal("adminModal");}
 async function generateVipCodes(){
  if(!sb||!currentUser||!currentProfile?.is_admin){setMessage("adminMessage","غير مصرح أو لم يتم تسجيل الدخول.","error");return}
  const duration=Number(document.getElementById("adminDuration").value),quantity=Number(document.getElementById("adminQuantity").value);
@@ -185,6 +193,37 @@ async function generateVipCodes(){
  document.getElementById("generatedCodes").value=codes.join("\n");document.getElementById("generatedCodesWrap").classList.remove("hidden");setMessage("adminMessage",`تم إنشاء ${codes.length} كود بنجاح. انسخها واحفظها الآن.`,"ok");
 }
 async function copyGeneratedCodes(){const v=document.getElementById("generatedCodes").value;if(!v)return;try{await navigator.clipboard.writeText(v);setMessage("adminMessage","تم نسخ الأكواد.","ok")}catch(e){document.getElementById("generatedCodes").select();setMessage("adminMessage","حدد الأكواد وانسخها يدوياً.","ok")}}
+let pendingCancelCode="", pendingCancelAccount=null;
+function resetCancelLookup(){pendingCancelCode="";pendingCancelAccount=null;document.getElementById("cancelLookupCode").value="";document.getElementById("cancelLookupResult").className="status hidden";document.getElementById("cancelLookupResult").textContent="";document.getElementById("cancelSubscriptionBtn").style.display="none";document.getElementById("cancelSubscriptionMessage").className="status hidden";document.getElementById("cancelSubscriptionMessage").textContent="";}
+async function lookupSubscriptionCode(){
+ if(!sb||!currentUser||!currentProfile?.is_admin){setMessage("cancelLookupResult","هذه العملية متاحة للمدير فقط.","error");return}
+ const code=document.getElementById("cancelLookupCode").value.trim().toUpperCase();
+ if(!code){setMessage("cancelLookupResult","أدخل كود VIP أولاً.","error");return}
+ const btn=document.getElementById("lookupCodeBtn");btn.disabled=true;btn.textContent="جارٍ البحث…";
+ document.getElementById("cancelSubscriptionBtn").style.display="none";document.getElementById("cancelSubscriptionMessage").className="status hidden";
+ const {data,error}=await sb.rpc("admin_lookup_subscription_code",{p_code:code});
+ btn.disabled=false;btn.textContent="بحث عن الكود";
+ if(error){pendingCancelCode="";pendingCancelAccount=null;setMessage("cancelLookupResult","تعذر العثور على الحساب: "+error.message,"error");return}
+ const row=Array.isArray(data)?data[0]:data;
+ if(!row?.account_id){pendingCancelCode="";pendingCancelAccount=null;setMessage("cancelLookupResult","لم يتم العثور على حساب مرتبط بهذا الكود. تأكد أن الكود صحيح وتم تفعيله.","error");return}
+ pendingCancelCode=code;pendingCancelAccount=row;
+ const expiry=row.expires_at?new Date(row.expires_at).toLocaleString("ar-SA"):"غير متوفر";
+ setMessage("cancelLookupResult",`تم العثور على الحساب: ${row.account_email||"بريد غير متوفر"} · تاريخ الانتهاء: ${expiry} · معرّف الحساب: ${row.account_id}`,"ok");
+ document.getElementById("cancelSubscriptionBtn").style.display="block";
+}
+async function cancelSubscriptionByCode(){
+ if(!sb||!currentUser||!currentProfile?.is_admin||!pendingCancelCode||!pendingCancelAccount){setMessage("cancelSubscriptionMessage","ابحث عن كود صحيح أولاً.","error");return}
+ const email=pendingCancelAccount.account_email||"هذا الحساب";
+ if(!confirm(`تأكيد نهائي: هل تريد إلغاء اشتراك ${email} المرتبط بهذا الكود؟ لن يمكن إعادة استخدام الكود بعد الإلغاء.`))return;
+ const btn=document.getElementById("cancelSubscriptionBtn");btn.disabled=true;btn.textContent="جارٍ إلغاء الاشتراك…";
+ const {data,error}=await sb.rpc("admin_cancel_subscription_by_code",{p_code:pendingCancelCode});
+ btn.disabled=false;btn.textContent="إلغاء اشتراك هذا الحساب نهائياً";
+ if(error){setMessage("cancelSubscriptionMessage","تعذر إلغاء الاشتراك: "+error.message,"error");return}
+ const row=Array.isArray(data)?data[0]:data;
+ setMessage("cancelSubscriptionMessage",`تم إلغاء اشتراك ${row?.account_email||email} بنجاح، وتم إبطال الكود نهائياً.`,"ok");
+ btn.style.display="none";document.getElementById("cancelLookupResult").className="status hidden";pendingCancelCode="";pendingCancelAccount=null;
+ if(currentUser?.id===row?.account_id){window.__vipActive=false;renderMatchesLock("انتهى اشتراك VIP");}
+}
 async function redeemCode(){
  if(!sb){setMessage("codeMessage","Supabase غير مربوط بعد. لا يمكن تفعيل الأكواد قبل إعداد قاعدة البيانات.","error");return}
  if(!currentUser){closeModal("codeModal");openAuth("login");return}
