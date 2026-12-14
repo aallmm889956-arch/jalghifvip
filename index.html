@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#09070f">
 <title>جلغيف VIP | عالم المشاهدة</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.15/dist/hls.min.js"></script>
 <style>
 :root{--bg:#09070f;--panel:#15101e;--purple:#8b45d6;--gold:#e6c477;--muted:#aaa2b5;--line:#30243d}
 *{box-sizing:border-box}
@@ -69,6 +70,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 .season-buttons{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .episode-card{background:#21182b;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;overflow:auto}
 .episode-card img{width:100px;float:right;margin-left:12px;border-radius:8px}
+.admin-divider{border:0;border-top:1px solid var(--line);margin:22px 0}
 @media(max-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:620px){
  .nav{padding:12px}.links{order:3;flex-basis:100%}
@@ -165,7 +167,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 
 <section class="page" id="page-vip">
  <button class="btn ghost back-btn" onclick="openPage('home')">← الرئيسية</button>
- <div class="page-title"><h1>عالم VIP</h1><p>المحتوى الحصري للمشتركين.</p><button class="btn gold" onclick="showSubscription()">اشتراكي</button></div>
+ <div class="page-title"><h1>عالم VIP</h1><p>المحتوى الحصري للمشتركين.</p><button class="btn gold" onclick="showSubscription()">اشتراكي</button></p></div>
  <input class="search" id="vipSearch" placeholder="ابحث في VIP" oninput="filterPage('vip')">
  <div class="grid" id="vipGrid"></div>
 </section>
@@ -237,7 +239,32 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
  <div id="adminMessage" class="status hidden"></div>
  <textarea class="field" id="generatedCodes" rows="6" readonly></textarea>
  <button class="btn ghost" onclick="copyGeneratedCodes()">نسخ الأكواد</button>
- <hr>
+
+ <hr class="admin-divider">
+ <h3>إدارة روابط الحلقات</h3>
+ <p class="notice">اختر المسلسل والموسم والحلقة، ثم أضف رابط فيديو تملك حق بثه.</p>
+
+ <label for="episodeSeries">المسلسل</label>
+ <select class="field" id="episodeSeries" onchange="adminLoadSeasons()">
+  <option value="">اختر المسلسل</option>
+ </select>
+
+ <label for="episodeSeason">الموسم</label>
+ <select class="field" id="episodeSeason" onchange="adminLoadEpisodes()" disabled>
+  <option value="">اختر الموسم</option>
+ </select>
+
+ <label for="episodeSelect">الحلقة</label>
+ <select class="field" id="episodeSelect" onchange="adminShowEpisodeLink()" disabled>
+  <option value="">اختر الحلقة</option>
+ </select>
+
+ <label for="episodeVideoUrl">رابط الفيديو (MP4 أو M3U8)</label>
+ <input class="field" id="episodeVideoUrl" type="url" placeholder="https://example.com/video.m3u8" dir="ltr">
+ <button class="btn gold" style="width:100%" onclick="adminSaveEpisodeLink()">حفظ رابط الحلقة</button>
+ <div id="episodeAdminMessage" class="status hidden"></div>
+
+ <hr class="admin-divider">
  <h3>إلغاء اشتراك بواسطة الكود</h3>
  <input class="field" id="cancelLookupCode" placeholder="كود الاشتراك">
  <button class="btn ghost" style="width:100%" onclick="lookupSubscriptionCode()">البحث عن الكود</button>
@@ -250,6 +277,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
  <button class="close" onclick="closePlayer()">×</button>
  <h3 id="playerTitle">المشاهدة</h3>
  <video id="videoPlayer" controls playsinline style="width:100%;max-height:65vh;background:#000"></video>
+ <p id="playerMessage" class="notice"></p>
 </div></div>
 
 <div class="modal" id="tvmazeModal"><div class="dialog" style="width:min(760px,100%)">
@@ -267,6 +295,8 @@ let currentUser=null,currentProfile=null;
 let catalog=[],streams=[],tvmazeCache={};
 let loadedTVmaze={arabic:false,foreign:false};
 let codeLookup=null;
+let activeHls=null;
+let selectedAdminEpisode=null;
 
 function escapeHTML(value=""){
  return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -291,7 +321,6 @@ function openPage(name){
  page.classList.add("active");
  window.scrollTo({top:0,behavior:"smooth"});
  history.replaceState(null,"","#"+name);
-
  if(name==="matches")loadMatches();
  if(name==="arabic")loadArabicTVmaze();
  if(name==="foreign"&&!loadedTVmaze.foreign){
@@ -381,10 +410,13 @@ async function updatePassword(){
  setMessage("authMessage","تم تحديث كلمة المرور","ok");
 }
 async function logoutUser(){await sb.auth.signOut();setLoggedOut();closeModal("authModal")}
+
 function openAdminPanel(){
  if(!currentProfile?.is_admin){alert("غير مصرح لك");return}
  openModal("adminModal");
+ adminLoadSeries();
 }
+
 async function generateVipCodes(){
  if(!currentProfile?.is_admin)return;
  const count=Math.max(1,Math.min(50,Number(document.getElementById("adminQuantity").value)||1));
@@ -445,6 +477,157 @@ async function refreshVipStatus(){
  if(!active&&document.getElementById("page-matches").classList.contains("active"))renderMatchesLock();
 }
 
+/* إدارة روابط الحلقات من لوحة المدير */
+function resetEpisodeSelects(){
+ document.getElementById("episodeSeason").innerHTML='<option value="">اختر الموسم</option>';
+ document.getElementById("episodeSelect").innerHTML='<option value="">اختر الحلقة</option>';
+ document.getElementById("episodeSeason").disabled=true;
+ document.getElementById("episodeSelect").disabled=true;
+ document.getElementById("episodeVideoUrl").value="";
+ selectedAdminEpisode=null;
+}
+async function adminLoadSeries(){
+ if(!currentProfile?.is_admin)return;
+ const select=document.getElementById("episodeSeries");
+ select.innerHTML='<option value="">جاري تحميل المسلسلات...</option>';
+ resetEpisodeSelects();
+ const {data,error}=await sb.from("content").select("id,title")
+  .eq("kind","series").order("title");
+ if(error){
+  console.error("Admin series:",error);
+  select.innerHTML='<option value="">تعذر تحميل المسلسلات</option>';
+  setMessage("episodeAdminMessage",error.message,"error");
+  return;
+ }
+ select.innerHTML='<option value="">اختر المسلسل</option>'+
+  (data||[]).map(item=>`<option value="${escapeHTML(item.id)}">${escapeHTML(item.title)}</option>`).join("");
+ if(!data?.length)select.innerHTML='<option value="">لا توجد مسلسلات في قاعدة البيانات</option>';
+}
+async function adminLoadSeasons(){
+ const seriesId=document.getElementById("episodeSeries").value;
+ resetEpisodeSelects();
+ if(!seriesId)return;
+ const select=document.getElementById("episodeSeason");
+ select.innerHTML='<option value="">جاري تحميل المواسم...</option>';
+ const {data,error}=await sb.from("series_seasons").select("id,season_number,title")
+  .eq("series_id",seriesId).order("season_number");
+ if(error){
+  console.error("Admin seasons:",error);
+  select.innerHTML='<option value="">تعذر تحميل المواسم</option>';
+  setMessage("episodeAdminMessage",error.message,"error");
+  return;
+ }
+ select.innerHTML='<option value="">اختر الموسم</option>'+
+  (data||[]).map(item=>`<option value="${escapeHTML(item.id)}">الموسم ${Number(item.season_number)}${item.title?" - "+escapeHTML(item.title):""}</option>`).join("");
+ select.disabled=false;
+ if(!data?.length)select.innerHTML='<option value="">لا توجد مواسم لهذا المسلسل</option>';
+}
+async function adminLoadEpisodes(){
+ const seasonId=document.getElementById("episodeSeason").value;
+ const select=document.getElementById("episodeSelect");
+ select.innerHTML='<option value="">جاري تحميل الحلقات...</option>';
+ select.disabled=true;
+ document.getElementById("episodeVideoUrl").value="";
+ selectedAdminEpisode=null;
+ if(!seasonId){
+  select.innerHTML='<option value="">اختر الحلقة</option>';
+  return;
+ }
+ const {data,error}=await sb.from("series_episodes").select("id,episode_number,title,stream_url")
+  .eq("season_id",seasonId).order("episode_number");
+ if(error){
+  console.error("Admin episodes:",error);
+  select.innerHTML='<option value="">تعذر تحميل الحلقات</option>';
+  setMessage("episodeAdminMessage",error.message,"error");
+  return;
+ }
+ select.innerHTML='<option value="">اختر الحلقة</option>'+
+  (data||[]).map(item=>`<option value="${escapeHTML(item.id)}">${"الحلقة "+Number(item.episode_number)}${item.title?" - "+escapeHTML(item.title):""}</option>`).join("");
+ select.disabled=false;
+ if(!data?.length)select.innerHTML='<option value="">لا توجد حلقات لهذا الموسم</option>';
+}
+async function adminShowEpisodeLink(){
+ const episodeId=document.getElementById("episodeSelect").value;
+ const input=document.getElementById("episodeVideoUrl");
+ input.value="";
+ selectedAdminEpisode=null;
+ if(!episodeId)return;
+ const {data,error}=await sb.from("series_episodes").select("id,stream_url,title")
+  .eq("id",episodeId).single();
+ if(error){
+  console.error("Episode link:",error);
+  setMessage("episodeAdminMessage",error.message,"error");
+  return;
+ }
+ selectedAdminEpisode=data.id;
+ input.value=data.stream_url||"";
+ setMessage("episodeAdminMessage",data.stream_url?"تم تحميل رابط الحلقة الحالي.":"هذه الحلقة لا تحتوي على رابط بعد.","");
+}
+async function adminSaveEpisodeLink(){
+ if(!currentProfile?.is_admin){setMessage("episodeAdminMessage","غير مصرح لك بتنفيذ هذا الإجراء.","error");return}
+ const episodeId=document.getElementById("episodeSelect").value;
+ const rawUrl=document.getElementById("episodeVideoUrl").value.trim();
+ if(!episodeId){setMessage("episodeAdminMessage","اختر الحلقة أولاً.","error");return}
+ if(!rawUrl){setMessage("episodeAdminMessage","أدخل رابط الفيديو.","error");return}
+ const url=safeURL(rawUrl);
+ if(!url){setMessage("episodeAdminMessage","الرابط يجب أن يبدأ بـ HTTPS.","error");return}
+ const {error}=await sb.from("series_episodes").update({stream_url:url})
+  .eq("id",episodeId);
+ if(error){
+  console.error("Save episode link:",error);
+  setMessage("episodeAdminMessage","تعذر حفظ الرابط: "+error.message,"error");
+  return;
+ }
+ selectedAdminEpisode=episodeId;
+ setMessage("episodeAdminMessage","تم حفظ رابط الحلقة بنجاح.","ok");
+}
+
+/* مشغل MP4 وHLS */
+function destroyActiveHls(){
+ if(activeHls){
+  try{activeHls.destroy()}catch(e){console.warn(e)}
+  activeHls=null;
+ }
+}
+function playVideo(url,title){
+ const safe=safeURL(url);
+ if(!safe){alert("رابط الفيديو غير صالح. يجب أن يكون HTTPS.");return}
+ const player=document.getElementById("videoPlayer");
+ const message=document.getElementById("playerMessage");
+ destroyActiveHls();
+ player.pause();
+ player.removeAttribute("src");
+ player.load();
+ document.getElementById("playerTitle").textContent=title||"المشاهدة";
+ message.textContent="";
+ openModal("playerModal");
+
+ const isHls=/\.m3u8(?:$|\?)/i.test(safe);
+ if(isHls&&window.Hls&&Hls.isSupported()){
+  activeHls=new Hls({enableWorker:true});
+  activeHls.loadSource(safe);
+  activeHls.attachMedia(player);
+  activeHls.on(Hls.Events.MANIFEST_PARSED,()=>{
+   player.play().catch(()=>{message.textContent="اضغط تشغيل لبدء المشاهدة."});
+  });
+  activeHls.on(Hls.Events.ERROR,(event,data)=>{
+   if(data.fatal){
+    message.textContent="تعذر تشغيل البث. تحقق من الرابط أو إعدادات CORS في مصدر الفيديو.";
+    destroyActiveHls();
+   }
+  });
+ }else{
+  if(isHls&&player.canPlayType("application/vnd.apple.mpegurl")){
+   player.src=safe;
+  }else{
+   player.src=safe;
+  }
+  player.play().catch(()=>{
+   message.textContent="اضغط زر التشغيل. إذا لم يعمل الفيديو فتحقق من صحة الرابط ودعم مصدره.";
+  });
+ }
+}
+
 /* كروت المحتوى العام */
 function card(item){
  const image=safeURL(item.poster_path||item.poster||"");
@@ -457,8 +640,6 @@ function card(item){
   <div class="poster-info"><b>${escapeHTML(item.title)}</b><small>${escapeHTML(item.release_year||item.year||"")} • ${escapeHTML(item.genre||"")}</small></div>
  </article>`;
 }
-
-/* العربية تُعرض من قاعدة البيانات فقط، ولا تدخل في TVmaze */
 function arabicSeriesCard(item){
  const image=safeURL(item.poster_path||item.poster||"");
  return `<article class="tvmaze-card" onclick="openTVmazeShow('${escapeHTML(item.id)}')">
@@ -520,9 +701,7 @@ async function openContent(id){
  if(!item)return;
  if(item.access==="vip"&&!await isVipActive()){showSubscription();return}
  if(!item.stream_url){alert("لا يوجد رابط مشاهدة لهذا المحتوى حالياً");return}
- document.getElementById("playerTitle").textContent=item.title;
- const player=document.getElementById("videoPlayer");
- player.src=item.stream_url;openModal("playerModal");player.play().catch(()=>{});
+ playVideo(item.stream_url,item.title);
 }
 function renderStreams(){
  const grid=document.getElementById("streamsGrid");
@@ -539,12 +718,10 @@ async function playStream(id){
  if(!item)return;
  if(item.access==="vip"&&!await isVipActive()){showSubscription();return}
  if(!item.stream_url){alert("لا يوجد رابط بث مضاف");return}
- document.getElementById("playerTitle").textContent=item.title;
- document.getElementById("videoPlayer").src=item.stream_url;
- openModal("playerModal");document.getElementById("videoPlayer").play().catch(()=>{});
+ playVideo(item.stream_url,item.title);
 }
 
-/* TVmaze للمسلسلات الأجنبية فقط */
+/* TVmaze للمسلسلات الأجنبية - بيانات فقط */
 function tvCard(show){
  const image=safeURL(show.image?.medium||show.image?.original);
  return `<article class="tvmaze-card" onclick="openForeignTVmazeShow(${Number(show.id)})">
@@ -607,7 +784,6 @@ async function openTVmazeShow(contentId){
   const {data:seasons,error:seasonError}=await sb.from("series_seasons").select("*")
    .eq("series_id",contentId).eq("is_published",true).order("season_number");
   if(seasonError)throw seasonError;
-
   const image=safeURL(show.poster_path||show.poster||"");
   details.innerHTML=`
    ${image?`<img src="${escapeHTML(image)}" alt="" style="width:120px;float:right;margin-left:14px;border-radius:10px">`:""}
@@ -639,7 +815,6 @@ async function loadArabicEpisodes(seasonId,button){
  document.querySelectorAll("#arabicSeasonButtons button").forEach(btn=>btn.classList.remove("gold"));
  button?.classList.add("gold");
  box.innerHTML='<div class="empty">جاري تحميل الحلقات...</div>';
-
  const {data:episodes,error}=await sb.from("series_episodes").select("*")
   .eq("season_id",seasonId).eq("is_published",true).order("episode_number");
  if(error){
@@ -671,20 +846,14 @@ async function playArabicEpisode(episodeId){
   .eq("id",episodeId).eq("is_published",true).single();
  if(error||!episode){alert("تعذر العثور على الحلقة.");return}
  if(!episode.stream_url){alert("لا يوجد فيديو متاح لهذه الحلقة.");return}
-
  const {data:season,error:seasonError}=await sb.from("series_seasons")
   .select("series_id").eq("id",episode.season_id).single();
  if(seasonError){alert("تعذر التحقق من بيانات المسلسل.");return}
-
  const {data:content,error:contentError}=await sb.from("content")
   .select("access").eq("id",season.series_id).single();
  if(contentError){alert("تعذر التحقق من صلاحية المشاهدة.");return}
-
  if(content?.access==="vip"&&!await isVipActive()){showSubscription();return}
-
- document.getElementById("playerTitle").textContent=episode.title||"مشاهدة الحلقة";
- const player=document.getElementById("videoPlayer");
- player.src=episode.stream_url;openModal("playerModal");player.play().catch(()=>{});
+ playVideo(episode.stream_url,episode.title||"مشاهدة الحلقة");
 }
 
 /* تفاصيل المسلسلات الأجنبية - بيانات TVmaze فقط */
@@ -780,7 +949,12 @@ async function loadMatches(){
 /* إغلاق مشغل الفيديو */
 function closePlayer(){
  const player=document.getElementById("videoPlayer");
- if(player){player.pause();player.removeAttribute("src");player.load()}
+ destroyActiveHls();
+ if(player){
+  player.pause();
+  player.removeAttribute("src");
+  player.load();
+ }
  closeModal("playerModal");
 }
 
