@@ -32,7 +32,7 @@
 .notice{font-size:12px;color:#bdb1c8;line-height:1.8;margin-top:12px}.hidden{display:none!important}.account-menu{position:absolute;left:22px;top:68px;width:235px;background:#171020;border:1px solid #49345c;border-radius:14px;padding:10px;box-shadow:0 15px 45px #0009;z-index:20}
 .account-menu button{display:block;width:100%;text-align:right;margin:4px 0}.account-name{color:var(--gold);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
 .auth-tabs{display:flex;gap:8px;margin:15px 0}.auth-tabs button{flex:1}.text-btn{border:0;background:none;color:var(--gold);padding:7px 0;font-size:13px}.status{padding:11px;border-radius:10px;background:#24182f;color:#e7d9f3;font-size:13px;line-height:1.7;margin:10px 0}.status.error{background:#3a171d;color:#ffc3c8}.status.ok{background:#123225;color:#b9f4d4}
-.stream-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.stream{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}.stream strong{display:block;margin-bottom:8px}.stream small{color:var(--muted);line-height:1.8}.pill{display:inline-block;border-radius:20px;padding:4px 9px;font-size:11px;background:#342341;color:#e6d5f2;margin-bottom:9px}
+.stream-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.stream{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}.stream strong{display:block;margin-bottom:8px}.stream small{color:var(--muted);line-height:1.8}.feature-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.feature-actions button{font-size:11px;padding:7px 9px}.profile-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.profile-card{background:#21172d;border:1px solid #49345c;border-radius:13px;padding:14px 7px;text-align:center;cursor:pointer}.profile-avatar{width:48px;height:48px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;background:linear-gradient(135deg,#8b45d6,#e6c477);font-size:23px}.profile-card small{display:block;color:var(--muted);margin-top:5px}.pill{display:inline-block;border-radius:20px;padding:4px 9px;font-size:11px;background:#342341;color:#e6d5f2;margin-bottom:9px}
 @media(max-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.art{height:190px}.links{gap:12px}}
 @media(max-width:620px){.nav{padding:12px 14px;gap:12px;flex-wrap:wrap}.logo{font-size:22px}.links{order:3;flex-basis:100%;overflow:auto;padding:5px 0}.links a{white-space:nowrap}.actions{margin-right:auto}.actions .btn{padding:9px 11px;font-size:12px}.wrap{padding:0 14px}.hero{min-height:390px;padding:26px 22px;margin-top:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.art{height:210px}.section h2{font-size:18px}.search{max-width:145px}.stream-grid{grid-template-columns:1fr}}
 </style>
@@ -47,6 +47,9 @@
 <div class="account-name" id="accountEmail">حسابي</div>
 <button class="btn ghost" onclick="openModal('codeModal');toggleAccount(false)">تفعيل اشتراك بكود</button>
 <button class="btn ghost" onclick="showSubscription();toggleAccount(false)">حالة الاشتراك</button>
+<button class="btn ghost" onclick="openProfiles();toggleAccount(false)">الملفات الشخصية</button>
+<button class="btn ghost" onclick="showWatchlist();toggleAccount(false)">المشاهدة لاحقاً</button>
+<button class="btn ghost" onclick="showContinue();toggleAccount(false)">متابعة المشاهدة</button>
 <button class="btn gold hidden" id="adminMenuBtn" onclick="openAdminPanel();toggleAccount(false)">لوحة الإدارة</button>
 <button class="btn ghost" onclick="logoutUser()">تسجيل الخروج</button>
 </div></nav></header>
@@ -56,9 +59,15 @@
 <section class="section" id="movies"><div class="section-head"><h2>الأفلام</h2><small>اكتشف عناوين جديدة</small></div><div class="grid" id="moviesGrid"><div class="empty">يتم تحميل المكتبة…</div></div></section>
 <section class="section" id="free"><div class="section-head"><h2>مشاهدة مجانية</h2><small>متاح للجميع</small></div><div class="grid" id="freeGrid"></div></section>
 <section class="section" id="vip"><div class="section-head"><h2>عالم VIP</h2><small style="color:var(--gold)">للمشتركين</small></div><div class="grid" id="vipGrid"></div></section>
+<section class="section hidden" id="watchlistSection"><div class="section-head"><h2>المشاهدة لاحقاً</h2><button class="btn ghost" onclick="hideFeatureSections()">إغلاق</button></div><div class="grid" id="watchlistGrid"></div></section>
+<section class="section hidden" id="continueSection"><div class="section-head"><h2>متابعة المشاهدة</h2><button class="btn ghost" onclick="hideFeatureSections()">إغلاق</button></div><div class="grid" id="continueGrid"></div></section>
 <section class="section" id="live"><div class="section-head"><h2>البث المباشر</h2><small>بثوث تملك حق عرضها</small></div><div class="stream-grid" id="streamsGrid"><div class="empty">لا توجد بثوث مضافة حالياً.</div></div></section>
 </main>
 <footer class="footer">© 2026 جلغيف VIP — جميع الحقوق محفوظة<br>منصة مستقلة لعرض المحتوى المرخّص والمتاح قانونياً.</footer>
+
+<!-- Profile tools -->
+<div class="modal" id="profilesModal"><div class="dialog" style="width:min(650px,100%)"><button class="close" onclick="closeModal('profilesModal')">×</button><h3>ملفاتك الشخصية</h3><p>يمكنك إنشاء حتى 5 ملفات. لكل ملف قائمة مشاهدة وسجل متابعة مستقلان.</p><div class="profile-grid" id="profilesGrid"></div><hr style="border-color:var(--line);margin:18px 0"><h3 id="profileFormTitle">إضافة ملف جديد</h3><input class="field" id="profileName" maxlength="24" placeholder="اسم الملف"><label>الصورة الرمزية</label><select class="field" id="profileAvatar"><option>😀</option><option>😎</option><option>🦊</option><option>🐼</option><option>🦁</option><option>🌟</option><option>🎬</option></select><label><input type="checkbox" id="profileChild"> ملف طفل (يتطلب رقم PIN عند فتحه)</label><input class="field" id="profilePin" inputmode="numeric" maxlength="4" placeholder="رقم PIN من 4 أرقام (للأطفال)"><div class="dialog-actions"><button class="btn gold" onclick="saveProfile()">حفظ الملف</button><button class="btn ghost" onclick="resetProfileForm()">جديد</button></div><div id="profileMessage" class="status hidden"></div><p class="notice">تنبيه: هذه النسخة تحفظ الملفات محلياً على هذا المتصفح. حماية PIN واجهة أولية وليست بديلاً عن حماية خادمية.</p></div></div>
+<div class="modal" id="pinModal"><div class="dialog"><button class="close" onclick="closeModal('pinModal')">×</button><h3>ملف محمي</h3><p>أدخل رقم PIN لفتح ملف الطفل.</p><input class="field" id="pinEntry" type="password" inputmode="numeric" maxlength="4" placeholder="••••"><button class="btn gold" style="width:100%" onclick="verifyProfilePin()">فتح الملف</button><div id="pinMessage" class="status hidden"></div></div></div>
 
 <!-- Auth -->
 <div class="modal" id="authModal"><div class="dialog"><button class="close" onclick="closeModal('authModal')">×</button>
@@ -102,9 +111,31 @@ const demoData = {
  ]
 };
 let catalog = [...demoData.series,...demoData.movies], streams = [];
+let profiles=[], activeProfileId=null, editingProfileId=null, pendingProfileId=null, currentPlayingItem=null;
+const profileStoreKey=()=>`jalghif_profiles_${currentUser?.id||"guest"}`;
+const featureKey=(kind)=>`jalghif_${kind}_${currentUser?.id||"guest"}_${activeProfileId||"default"}`;
+function loadLocalProfiles(){try{profiles=JSON.parse(localStorage.getItem(profileStoreKey())||"[]")}catch(e){profiles=[]}if(!profiles.length){profiles=[{id:"main",name:"ملفي الشخصي",avatar:"😀",child:false,pin:""}];saveLocalProfiles()}const saved=localStorage.getItem(profileStoreKey()+"_active");activeProfileId=profiles.some(p=>p.id===saved)?saved:profiles[0].id}
+function saveLocalProfiles(){localStorage.setItem(profileStoreKey(),JSON.stringify(profiles));if(activeProfileId)localStorage.setItem(profileStoreKey()+"_active",activeProfileId)}
+function activeProfile(){return profiles.find(p=>p.id===activeProfileId)||profiles[0]}
+function openProfiles(){if(!currentUser){openAuth("login");return}loadLocalProfiles();renderProfiles();resetProfileForm();openModal("profilesModal")}
+function renderProfiles(){const el=document.getElementById("profilesGrid");el.innerHTML=profiles.map(p=>`<div class="profile-card" onclick="requestProfileSwitch('${p.id}')"><div class="profile-avatar">${escapeHTML(p.avatar||"😀")}</div><b>${escapeHTML(p.name)}</b><small>${p.child?"ملف طفل 🔒":"ملف عادي"}${p.id===activeProfileId?" · الحالي":""}</small><div class="feature-actions"><button class="btn ghost" onclick="event.stopPropagation();editProfile('${p.id}')">تعديل</button>${p.id!=="main"?`<button class="btn ghost" onclick="event.stopPropagation();deleteProfile('${p.id}')">حذف</button>`:""}</div></div>`).join("")}
+function resetProfileForm(){editingProfileId=null;document.getElementById("profileFormTitle").textContent="إضافة ملف جديد";document.getElementById("profileName").value="";document.getElementById("profileAvatar").value="😀";document.getElementById("profileChild").checked=false;document.getElementById("profilePin").value="";document.getElementById("profileMessage").className="status hidden"}
+function editProfile(id){const p=profiles.find(x=>x.id===id);if(!p)return;editingProfileId=id;document.getElementById("profileFormTitle").textContent="تعديل الملف";document.getElementById("profileName").value=p.name;document.getElementById("profileAvatar").value=p.avatar||"😀";document.getElementById("profileChild").checked=!!p.child;document.getElementById("profilePin").value=p.pin||""}
+function saveProfile(){const name=document.getElementById("profileName").value.trim(),child=document.getElementById("profileChild").checked,pin=document.getElementById("profilePin").value.trim();if(!name){setMessage("profileMessage","اكتب اسم الملف.","error");return}if(child&&!/^\d{4}$/.test(pin)){setMessage("profileMessage","ملف الطفل يحتاج PIN من 4 أرقام.","error");return}if(!editingProfileId&&profiles.length>=5){setMessage("profileMessage","وصلت للحد الأقصى: 5 ملفات.","error");return}if(editingProfileId){const p=profiles.find(x=>x.id===editingProfileId);Object.assign(p,{name,avatar:document.getElementById("profileAvatar").value,child,pin:child?pin:""})}else{profiles.push({id:"p"+Date.now(),name,avatar:document.getElementById("profileAvatar").value,child,pin:child?pin:""})}saveLocalProfiles();renderProfiles();resetProfileForm();setMessage("profileMessage","تم حفظ الملف.","ok")}
+function deleteProfile(id){if(!confirm("حذف هذا الملف؟"))return;profiles=profiles.filter(p=>p.id!==id);if(activeProfileId===id)activeProfileId=profiles[0]?.id||"main";saveLocalProfiles();renderProfiles()}
+function requestProfileSwitch(id){const p=profiles.find(x=>x.id===id);if(!p)return;if(p.id===activeProfileId)return;if(p.child&&p.pin){pendingProfileId=id;document.getElementById("pinEntry").value="";document.getElementById("pinMessage").className="status hidden";openModal("pinModal");return}switchProfile(id)}
+function verifyProfilePin(){const p=profiles.find(x=>x.id===pendingProfileId);if(!p)return;if(document.getElementById("pinEntry").value!==p.pin){setMessage("pinMessage","رقم PIN غير صحيح.","error");return}closeModal("pinModal");switchProfile(p.id)}
+function switchProfile(id){activeProfileId=id;saveLocalProfiles();renderProfiles();renderCatalog();alert("تم التبديل إلى الملف: "+(activeProfile()?.name||""))}
+function readFeature(kind){try{return JSON.parse(localStorage.getItem(featureKey(kind))||"[]")}catch(e){return []}}
+function writeFeature(kind,data){localStorage.setItem(featureKey(kind),JSON.stringify(data))}
+function toggleWatchLater(id){const list=readFeature("watchlater");const exists=list.some(x=>String(x)===String(id));writeFeature("watchlater",exists?list.filter(x=>String(x)!==String(id)):[...list,id]);renderCatalog()}
+function showWatchlist(){hideFeatureSections();const list=readFeature("watchlater");document.getElementById("watchlistGrid").innerHTML=list.map(id=>catalog.find(x=>String(x.id)===String(id))).filter(Boolean).map(card).join("")||'<div class="empty">قائمتك فارغة. أضف أعمالاً من زر «لاحقاً» على الملصق.</div>';document.getElementById("watchlistSection").classList.remove("hidden");document.getElementById("watchlistSection").scrollIntoView({behavior:"smooth"})}
+function showContinue(){hideFeatureSections();const list=readFeature("progress").filter(x=>x.time>0).sort((a,b)=>b.updated-a);document.getElementById("continueGrid").innerHTML=list.map(x=>{const item=catalog.find(y=>String(y.id)===String(x.id));return item?`<div>${card(item)}<small style="color:var(--muted)">وصلت إلى ${Math.floor(x.time/60)} دقيقة</small></div>`:""}).join("")||'<div class="empty">لا يوجد شيء لمتابعته حتى الآن.</div>';document.getElementById("continueSection").classList.remove("hidden");document.getElementById("continueSection").scrollIntoView({behavior:"smooth"})}
+function hideFeatureSections(){document.getElementById("watchlistSection").classList.add("hidden");document.getElementById("continueSection").classList.add("hidden")}
+function saveProgress(){const video=document.querySelector("#playerArea video");if(!video||!currentPlayingItem||!Number.isFinite(video.currentTime))return;const list=readFeature("progress"),entry={id:currentPlayingItem.id,time:video.currentTime,duration:video.duration||0,updated:Date.now()};const next=list.filter(x=>String(x.id)!==String(entry.id));if(entry.duration&&entry.time>=entry.duration-15){}else next.push(entry);writeFeature("progress",next)}
 function escapeHTML(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function openModal(id){document.getElementById(id).classList.add("show")}
-function closeModal(id){document.getElementById(id).classList.remove("show")}
+function closeModal(id){if(id==="playerModal")saveProgress();document.getElementById(id).classList.remove("show")}
 function setMessage(id,msg,type=""){const el=document.getElementById(id);el.textContent=msg;el.className="status"+(type?" "+type:"");}
 function clearAuthMessage(){const el=document.getElementById("authMessage");el.className="status hidden";el.textContent="";}
 function showAuthView(view){
@@ -135,7 +166,7 @@ async function verifySignup(){
  if(!email||!token){setMessage("authMessage","أدخل البريد ورمز التحقق.","error");return}
  const {data,error}=await sb.auth.verifyOtp({email,token,type:"signup"});
  if(error){setMessage("authMessage",error.message,"error");return}
- setLoggedIn(data.user);await loadProfile();closeModal("authModal");alert("تم تأكيد البريد وإنشاء الحساب بنجاح.");
+ setLoggedIn(data.user);await loadProfile();loadLocalProfiles();closeModal("authModal");alert("تم تأكيد البريد وإنشاء الحساب بنجاح.");
 }
 async function resendSignupCode(){
  if(!sb){setMessage("authMessage","Supabase غير مربوط.","error");return}
@@ -148,7 +179,7 @@ async function login(){
  const email=document.getElementById("loginEmail").value.trim(),password=document.getElementById("loginPassword").value;
  const {data,error}=await sb.auth.signInWithPassword({email,password});
  if(error){setMessage("authMessage",error.message,"error");return}
- setLoggedIn(data.user);await loadProfile();closeModal("authModal");
+ setLoggedIn(data.user);await loadProfile();loadLocalProfiles();closeModal("authModal");
 }
 async function sendReset(){
  if(!sb){setMessage("authMessage","Supabase غير مربوط.","error");return}
@@ -202,7 +233,7 @@ async function showSubscription(){
 function card(item){
  const access=item.access==="vip"?"VIP":"مجاني",poster=item.poster_path?`https://image.tmdb.org/t/p/w500${item.poster_path}`:(item.poster||"");
  const style=poster?`style="background-image:url('${escapeHTML(poster)}')"`:"";
- return `<article class="poster" data-title="${escapeHTML((item.title||"").toLowerCase())}" onclick="openContent('${escapeHTML(item.id)}')"><div class="art" ${style}><span class="tag ${item.access==="vip"?"":"free"}">${access}</span><strong>${escapeHTML(item.title||"بدون عنوان")}</strong></div><div class="poster-info"><b>${escapeHTML(item.title||"بدون عنوان")}</b><small>${escapeHTML(item.year||"")} · ${escapeHTML(item.genre||item.kind||"")}</small></div></article>`;
+ return `<article class="poster" data-title="${escapeHTML((item.title||"").toLowerCase())}"><div onclick="openContent('${escapeHTML(item.id)}')"><div class="art" ${style}><span class="tag ${item.access==="vip"?"":"free"}">${access}</span><strong>${escapeHTML(item.title||"بدون عنوان")}</strong></div><div class="poster-info"><b>${escapeHTML(item.title||"بدون عنوان")}</b><small>${escapeHTML(item.year||"")} · ${escapeHTML(item.genre||item.kind||"")}</small></div></div><div class="feature-actions" style="padding:0 10px 10px"><button class="btn ghost" onclick="toggleWatchLater('${escapeHTML(item.id)}')">${readFeature("watchlater").some(x=>String(x)===String(item.id))?"✓ بالقائمة":"＋ لاحقاً"}</button></div></article>`;
 }
 function renderCatalog(){
  const s=catalog.filter(x=>x.kind==="tv"),m=catalog.filter(x=>x.kind==="movie"),f=catalog.filter(x=>x.access!=="vip"),v=catalog.filter(x=>x.access==="vip");
@@ -223,9 +254,9 @@ async function loadCatalog(){
 function openContent(id){
  const item=catalog.find(x=>String(x.id)===String(id));if(!item)return;
  if(item.access==="vip"&&!isVipActive()){alert("هذا المحتوى للمشتركين فقط. فعّل اشتراك VIP من حسابك.");if(!currentUser)openAuth("login");else openModal("codeModal");return}
- document.getElementById("playerTitle").textContent=item.title;
+ document.getElementById("playerTitle").textContent=item.title;currentPlayingItem=item;
  const area=document.getElementById("playerArea");
- if(item.stream_url){area.innerHTML=`<video controls playsinline style="width:100%;max-height:65vh;background:#000" src="${escapeHTML(item.stream_url)}"></video>`}
+ if(item.stream_url){const old=readFeature("progress").find(x=>String(x.id)===String(item.id));area.innerHTML=`<video controls playsinline style="width:100%;max-height:65vh;background:#000" src="${escapeHTML(item.stream_url)}"></video>`;const v=area.querySelector("video");v.addEventListener("loadedmetadata",()=>{if(old?.time>0&&old.time<v.duration-15)v.currentTime=old.time});v.addEventListener("timeupdate",saveProgress);v.addEventListener("pause",saveProgress);v.addEventListener("ended",saveProgress)}
  else area.textContent="لا يوجد رابط تشغيل مضاف لهذا العنوان حتى الآن. سيتم تفعيل المشاهدة عند إضافة مصدر بث مرخّص.";
  openModal("playerModal");
 }
@@ -239,8 +270,8 @@ function playStream(id){const s=streams.find(x=>String(x.id)===String(id));if(!s
 async function init(){
  if(!sb){renderCatalog();return}
  const {data:{session}}=await sb.auth.getSession();
- if(session){setLoggedIn(session.user);await loadProfile()}
- sb.auth.onAuthStateChange(async(_event,session)=>{if(session){setLoggedIn(session.user);await loadProfile()}else setLoggedOut()});
+ if(session){setLoggedIn(session.user);await loadProfile();loadLocalProfiles()}
+ sb.auth.onAuthStateChange(async(_event,session)=>{if(session){setLoggedIn(session.user);await loadProfile();loadLocalProfiles()}else{setLoggedOut();profiles=[];activeProfileId=null}});
  const params=new URLSearchParams(location.hash.slice(1));
  if(params.get("type")==="recovery"){openAuth("updatePassword")}
  await loadCatalog();
