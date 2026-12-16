@@ -962,50 +962,58 @@ async function loadMatches(){
 async function searchArchive(){
  const query=document.getElementById("archiveSearch").value.trim();
  const grid=document.getElementById("archiveGrid");
- if(!query){
-  grid.innerHTML='<div class="empty">اكتب اسم العمل للبحث.</div>';
-  return;
- }
- grid.innerHTML='<div class="empty">جاري البحث في Internet Archive...</div>';
+ if(!query){grid.innerHTML='<div class="empty">اكتب اسم العمل للبحث.</div>';return;}
+ grid.innerHTML='<div class="empty">جاري البحث والتحقق من ملفات الفيديو المتاحة...</div>';
  try{
   const params=new URLSearchParams();
   params.set("q",`mediatype:movies AND title:(${query})`);
-  params.set("fl[]","identifier");
-  params.set("fl[]","title");
-  params.set("fl[]","year");
-  params.set("fl[]","licenseurl");
-  params.set("rows","30");
-  params.set("page","1");
-  params.set("output","json");
+  ["identifier","title","year","licenseurl"].forEach(field=>params.append("fl[]",field));
+  params.set("rows","40");params.set("page","1");params.set("output","json");
   const response=await fetch("https://archive.org/advancedsearch.php?"+params.toString());
   if(!response.ok)throw new Error("Archive search failed");
   const data=await response.json();
   const docs=data.response?.docs||[];
-  const allowed=docs.filter(item=>{
+  const licensed=docs.filter(item=>{
    const license=String(item.licenseurl||"").toLowerCase();
-   return license.includes("publicdomain")||
-    license.includes("creativecommons.org/publicdomain")||
-    license.includes("creativecommons.org/licenses/by/");
+   return license.includes("publicdomain")||license.includes("creativecommons.org/publicdomain")||license.includes("creativecommons.org/licenses/by/");
   });
-  if(!allowed.length){
-   grid.innerHTML='<div class="empty">لم نجد نتائج تحمل بيانات ترخيص مناسبة. جرّب كلمة بحث أخرى.</div>';
+  const checks=await Promise.all(licensed.map(async item=>{
+   try{
+    const r=await fetch("https://archive.org/metadata/"+encodeURIComponent(item.identifier));
+    if(!r.ok)return null;
+    const meta=await r.json();
+    if(meta.is_dark||meta.metadata?.mediatype!=="movies")return null;
+    const files=Array.isArray(meta.files)?meta.files:[];
+    const playable=files.some(file=>{
+     const name=String(file.name||"").toLowerCase();
+     const format=String(file.format||"").toLowerCase();
+     return /\.(mp4|m4v|webm|ogv|mov|mkv|avi|mpeg|mpg)$/.test(name)||/mpeg4|h\.264|h\.263|webm|ogg video|quicktime|matroska/.test(format);
+    });
+    return playable?item:null;
+   }catch(e){return null;}
+  }));
+  const available=checks.filter(Boolean);
+  if(!available.length){
+   grid.innerHTML='<div class="empty">ما لقينا أعمالاً مرخّصة وملفات فيديو متاحة للتشغيل حالياً. جرّب كلمة بحث مختلفة.</div>';
    return;
   }
-  grid.innerHTML=allowed.map(item=>`
-   <article class="poster" role="button" tabindex="0"
-    onclick="playArchive('${encodeURIComponent(item.identifier)}',this)"
-    onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();playArchive('${encodeURIComponent(item.identifier)}',this)}">
+  grid.innerHTML=available.map(item=>{
+   const id=String(item.identifier||"");
+   const safeId=id.replace(/[^a-zA-Z0-9_-]/g,"");
+   if(!safeId)return "";
+   return `<article class="poster" role="button" tabindex="0" data-archive-id="${safeId}"
+    onclick="playArchive(this.dataset.archiveId,this)"
+    onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();playArchive(this.dataset.archiveId,this)}">
     <div class="art"><strong>${escapeHTML(item.title||"عمل أرشيفي")}</strong><span class="tag free">أرشيف</span></div>
     <div class="poster-info"><b>${escapeHTML(item.title||"عمل أرشيفي")}</b><small>${escapeHTML(item.year||"")}</small></div>
-   </article>
-  `).join("");
+   </article>`;
+  }).join("");
  }catch(error){
   console.error("Internet Archive:",error);
   grid.innerHTML='<div class="empty">تعذر الاتصال بالمكتبة حالياً. حاول مرة أخرى.</div>';
  }
 }
 function playArchive(identifier,card){
- try{identifier=decodeURIComponent(identifier);}catch(e){return;}
  if(!/^[a-zA-Z0-9_-]+$/.test(identifier))return;
  const title=card?.querySelector(".poster-info b")?.textContent||"عمل أرشيفي";
  document.getElementById("archiveTitle").textContent=title;
