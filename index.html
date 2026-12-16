@@ -47,6 +47,17 @@
 </div>
 <div class="admin-actions"><button class="primary" onclick="addWork()">حفظ العمل</button><button class="secondary" onclick="clearForm()">مسح الحقول</button></div>
 </div>
+<div class="section-head"><h2>إدارة الحلقات</h2></div>
+<div class="admin">
+<h3>إضافة حلقة لمسلسل موجود</h3>
+<div class="formgrid">
+<div><label>اختر المسلسل</label><select id="epWork" class="field"></select></div>
+<div><label>اسم الحلقة أو رقمها</label><input id="epTitle" class="field" placeholder="مثال: الحلقة 1"></div>
+<div class="wide"><label>رابط تشغيل الحلقة</label><input id="epUrl" class="field" placeholder="https://..."></div>
+</div>
+<div class="admin-actions"><button class="primary" onclick="addEpisode()">إضافة الحلقة</button></div>
+<div id="episodeAdminList" style="margin-top:15px"></div>
+</div>
 <div class="section-head"><h2>الأعمال المضافة</h2></div><div id="adminList" class="admin"></div>
 </section>
 <div class="footer">© جلغيف VIP — منصة عرض للمحتوى المصرّح به</div>
@@ -63,13 +74,34 @@ function card(w){let img=w.poster?`<img src="${safe(w.poster)}" alt="" onerror="
 function renderGrid(target,type){let arr=works.filter(w=>w.type===type);document.getElementById(target).innerHTML=arr.length?arr.map(card).join(''):'<div class="empty">لا توجد أعمال مضافة حالياً. أضف أعمالك من لوحة الإدارة.</div>';}
 function renderHomeSearch(){let q=(document.getElementById('homeSearch')?.value||'').trim().toLowerCase(),t=document.getElementById('homeType')?.value||'all';let arr=works.filter(w=>(t==='all'||w.type===t)&&(`${w.title} ${w.genre} ${w.desc}`).toLowerCase().includes(q));document.getElementById('homeGrid').innerHTML=arr.length?arr.map(card).join(''):'<div class="empty">ما لقينا نتائج. جرّب كلمة ثانية أو أضف عملاً من لوحة الإدارة.</div>';document.getElementById('countLabel').textContent=arr.length+' عمل';}
 function renderFavorites(){let arr=works.filter(w=>favorites.includes(w.id));document.getElementById('favoritesGrid').innerHTML=arr.length?arr.map(card).join(''):'<div class="empty">لم تضف أي عمل للمفضلة بعد.</div>';}
-function openWork(id){let w=works.find(x=>x.id===id);if(!w)return;go('detail');let fav=favorites.includes(id);document.getElementById('detailContent').innerHTML=`<div class="detail"><div>${w.poster?`<img class="detail-poster" src="${safe(w.poster)}">`:`<div class="detail-poster" style="display:grid;place-items:center;color:#e7bd69;font-size:40px">VIP</div>`}</div><div><span class="eyebrow">${w.type==='series'?'مسلسل':'فيلم'} • ${safe(w.genre||'عربي')}</span><h1>${safe(w.title)}</h1><p class="muted">${safe(w.year||'')} </p><p style="line-height:2;color:#d7cddd">${safe(w.desc||'لا يوجد وصف لهذا العمل.')}</p><button class="secondary" onclick="toggleFav('${id}')">${fav?'إزالة من المفضلة':'☆ أضف للمفضلة'}</button>${w.type==='series'?`<h3>الحلقات</h3><div class="episodes">${(w.episodes||[]).map((e,i)=>`<button class="episode" onclick="playUrl('${encodeURIComponent(e.url)}','${safe(w.title)} - الحلقة ${i+1}')">الحلقة ${i+1}</button>`).join('')}</div>`:''}<div style="margin-top:15px">${w.url?`<button class="primary" onclick="playUrl('${encodeURIComponent(w.url)}','${safe(w.title)}')">▶ مشاهدة الآن</button>`:'<span class="muted">لم تتم إضافة رابط مشاهدة لهذا العمل بعد.</span>'}</div></div></div>`;}
+function openWork(id){let w=works.find(x=>x.id===id);if(!w)return;go('detail');let fav=favorites.includes(id);document.getElementById('detailContent').innerHTML=`<div class="detail"><div>${w.poster?`<img class="detail-poster" src="${safe(w.poster)}">`:`<div class="detail-poster" style="display:grid;place-items:center;color:#e7bd69;font-size:40px">VIP</div>`}</div><div><span class="eyebrow">${w.type==='series'?'مسلسل':'فيلم'} • ${safe(w.genre||'عربي')}</span><h1>${safe(w.title)}</h1><p class="muted">${safe(w.year||'')} </p><p style="line-height:2;color:#d7cddd">${safe(w.desc||'لا يوجد وصف لهذا العمل.')}</p><button class="secondary" onclick="toggleFav('${id}')">${fav?'إزالة من المفضلة':'☆ أضف للمفضلة'}</button>${w.type==='series'?`<h3>الحلقات</h3><div class="episodes">${(w.episodes||[]).map((e,i)=>`<button class="episode" onclick="playUrl('${encodeURIComponent(e.url)}','${safe(w.title)} - ${safe(e.title||('الحلقة '+(i+1)))}')">${safe(e.title||('الحلقة '+(i+1)))}</button>`).join('')}</div>`:''}<div style="margin-top:15px">${w.url?`<button class="primary" onclick="playUrl('${encodeURIComponent(w.url)}','${safe(w.title)}')">▶ مشاهدة الآن</button>`:'<span class="muted">لم تتم إضافة رابط مشاهدة لهذا العمل بعد.</span>'}</div></div></div>`;}
 function toggleFav(id){favorites.includes(id)?favorites=favorites.filter(x=>x!==id):favorites.push(id);save();openWork(id);}
 function playUrl(encoded,title){let url=decodeURIComponent(encoded);if(!/^https?:\/\//i.test(url)){alert('الرابط غير صالح.');return;}let box=document.getElementById('playerBox');document.getElementById('playerTitle').textContent=title;let isEmbed=/youtube\.com\/embed\/|youtu\.be\/|vimeo\.com\/video\//i.test(url);if(isEmbed){box.innerHTML=`<iframe src="${safe(url)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;}else if(/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)){box.innerHTML=`<video controls autoplay playsinline src="${safe(url)}"></video>`;}else{box.innerHTML=`<iframe src="${safe(url)}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;}document.getElementById('playerModal').classList.add('show');}
 function closePlayer(){document.getElementById('playerModal').classList.remove('show');document.getElementById('playerBox').innerHTML='';}
 function clearForm(){['fTitle','fYear','fPoster','fDesc','fUrl'].forEach(id=>document.getElementById(id).value='');}
 function addWork(){let title=document.getElementById('fTitle').value.trim(),type=document.getElementById('fType').value,url=document.getElementById('fUrl').value.trim();if(!title){alert('اكتب اسم العمل أولاً.');return;}if(url&&!/^https?:\/\//i.test(url)){alert('رابط المشاهدة يجب أن يبدأ بـ https:// أو http://');return;}let w={id:'w'+Date.now(),title,type,genre:document.getElementById('fGenre').value,year:document.getElementById('fYear').value.trim(),poster:document.getElementById('fPoster').value.trim(),desc:document.getElementById('fDesc').value.trim(),url,episodes:[]};works.unshift(w);save();clearForm();renderAdmin();alert('تم حفظ العمل على هذا الجهاز.');}
-function renderAdmin(){let el=document.getElementById('adminList');el.innerHTML=works.length?works.map(w=>`<div class="rowitem"><span><b>${safe(w.title)}</b><small class="muted"> — ${w.type==='series'?'مسلسل':'فيلم'}</small></span><button class="smallbtn danger" onclick="deleteWork('${w.id}')">حذف</button></div>`).join(''):'<p class="muted">لا توجد أعمال حتى الآن.</p>';}
+function renderAdmin(){
+ let el=document.getElementById('adminList');
+ el.innerHTML=works.length?works.map(w=>`<div class="rowitem"><span><b>${safe(w.title)}</b><small class="muted"> — ${w.type==='series'?'مسلسل':'فيلم'}${w.type==='series'?' — '+(w.episodes||[]).length+' حلقة':''}</small></span><button class="smallbtn danger" onclick="deleteWork('${w.id}')">حذف</button></div>`).join(''):'<p class="muted">لا توجد أعمال حتى الآن.</p>';
+ let sel=document.getElementById('epWork');
+ let series=works.filter(w=>w.type==='series');
+ sel.innerHTML=series.length?series.map(w=>`<option value="${w.id}">${safe(w.title)}</option>`).join(''):'<option value="">أضف مسلسلًا أولاً</option>';
+ renderEpisodeAdmin();
+}
+function addEpisode(){
+ let id=document.getElementById('epWork').value,title=document.getElementById('epTitle').value.trim(),url=document.getElementById('epUrl').value.trim();
+ let w=works.find(x=>x.id===id);
+ if(!w){alert('أضف مسلسلًا أولاً.');return;}
+ if(!url||!/^https?:\\/\\//i.test(url)){alert('أدخل رابط تشغيل صحيح يبدأ بـ https:// أو http://');return;}
+ w.episodes=w.episodes||[];w.episodes.push({title:title||('الحلقة '+(w.episodes.length+1)),url});
+ save();document.getElementById('epTitle').value='';document.getElementById('epUrl').value='';renderAdmin();alert('تمت إضافة الحلقة.');
+}
+function renderEpisodeAdmin(){
+ let el=document.getElementById('episodeAdminList');if(!el)return;
+ let rows=works.filter(w=>w.type==='series').flatMap(w=>(w.episodes||[]).map((e,i)=>`<div class="rowitem"><span>${safe(w.title)} — ${safe(e.title||('الحلقة '+(i+1)))}</span><button class="smallbtn danger" onclick="deleteEpisode('${w.id}',${i})">حذف الحلقة</button></div>`));
+ el.innerHTML=rows.length?rows.join(''):'<p class="muted">لا توجد حلقات مضافة بعد.</p>';
+}
+function deleteEpisode(id,index){let w=works.find(x=>x.id===id);if(!w||!confirm('تأكيد حذف الحلقة؟'))return;w.episodes.splice(index,1);save();renderAdmin();}
 function deleteWork(id){if(!confirm('تأكيد حذف العمل؟'))return;works=works.filter(w=>w.id!==id);favorites=favorites.filter(x=>x!==id);save();renderAdmin();}
 document.getElementById('playerModal').addEventListener('click',e=>{if(e.target.id==='playerModal')closePlayer();});
 renderHomeSearch();
