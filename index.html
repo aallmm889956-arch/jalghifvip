@@ -1,187 +1,1055 @@
-<!-- أضف هذا الجزء قبل </body> في كودك الحالي -->
-
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09070f">
+<title>جلغيف VIP | عالم المشاهدة</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.15/dist/hls.min.js"></script>
 <style>
-.archive-card{background:#15101e;border:1px solid #30243d;border-radius:14px;overflow:hidden;cursor:pointer}
-.archive-card:hover{border-color:#8b45d6;transform:translateY(-3px)}
-.archive-card img{width:100%;height:210px;object-fit:cover;background:#21152e}
-.archive-info{padding:12px}
-.archive-info b{display:block;margin-bottom:8px}
-.archive-info small{color:#aaa2b5;line-height:1.8}
-.archive-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-.archive-actions a,.archive-actions button{font-size:12px;text-decoration:none}
-.archive-player{width:100%;height:min(65vh,480px);border:0;background:#000;border-radius:10px}
-.archive-license{color:#e6c477;font-size:12px;margin-top:8px}
+:root{--bg:#09070f;--panel:#15101e;--purple:#8b45d6;--gold:#e6c477;--muted:#aaa2b5;--line:#30243d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#fff;font-family:Tahoma,Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.top{position:sticky;top:0;z-index:10;background:#09070fee;border-bottom:1px solid #30243d}
+.nav{max-width:1250px;margin:auto;padding:14px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{font-size:24px;font-weight:bold;white-space:nowrap}.logo b{color:var(--gold)}
+.links{display:flex;gap:15px;flex:1;overflow:auto}
+.links a{color:#ddd;text-decoration:none;white-space:nowrap;font-size:13px}
+.links a:hover{color:var(--gold)}
+.btn{border:0;border-radius:10px;padding:10px 15px;background:linear-gradient(135deg,#8b45d6,#57248d);color:#fff;font-weight:bold}
+.btn.gold{background:linear-gradient(135deg,#f0d99b,#b88b39);color:#21170a}
+.btn.ghost{background:#21182b;border:1px solid var(--line)}
+.wrap{max-width:1250px;margin:auto;padding:0 20px}
+.hero{min-height:360px;margin:25px 0;background:radial-gradient(ellipse at 75% 30%,#69319b77,transparent 40%),linear-gradient(110deg,#0a0710,#241132);border:1px solid #49345c;border-radius:22px;padding:40px;display:flex;align-items:center}
+.hero-content{max-width:600px}.hero h1{font-size:clamp(32px,5vw,55px);margin:12px 0}
+.hero p{color:#d0c6d9;line-height:2}.gold-text{color:var(--gold)}
+.section{margin:30px 0}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:17px}
+.section h2{font-size:22px;margin:0}
+.section-head small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.poster{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer}
+.poster:hover{border-color:var(--purple);transform:translateY(-3px)}
+.art{height:210px;background:linear-gradient(145deg,#492365,#100b17);display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;position:relative;background-size:cover;background-position:center}
+.art strong{font-size:18px;text-shadow:0 2px 8px #000}
+.art img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.tag{position:absolute;top:9px;right:9px;background:var(--gold);color:#21170a;border-radius:5px;padding:4px 7px;font-size:10px;font-weight:bold}
+.tag.free{background:#ddd;color:#222}
+.poster-info{padding:11px}.poster-info b{display:block;font-size:13px}
+.poster-info small{display:block;color:var(--muted);margin-top:7px}
+.empty{border:1px dashed #493657;border-radius:14px;padding:25px;text-align:center;color:var(--muted);grid-column:1/-1}
+.search{background:#171020;border:1px solid var(--line);border-radius:10px;padding:11px;color:#fff;max-width:260px;width:100%}
+.page{display:none;min-height:65vh;padding-top:25px}.page.active{display:block}
+.page-title{margin-bottom:22px}.page-title h1{margin:0 0 8px}
+.page-title p{color:var(--muted);line-height:1.8}
+.back-btn{margin-bottom:18px}
+.match-card,.stream-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px}
+.matches-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.stream-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.match-lock{background:#21152e;border:1px solid #503567;border-radius:15px;padding:25px;text-align:center;line-height:2}
+.footer{border-top:1px solid var(--line);margin-top:55px;padding:25px;text-align:center;color:var(--muted);font-size:12px;line-height:2}
+.modal{position:fixed;inset:0;background:#000c;z-index:30;display:none;align-items:center;justify-content:center;padding:15px;overflow:auto}
+.modal.show{display:flex}
+.dialog{width:min(480px,100%);background:#171020;border:1px solid #49345c;border-radius:18px;padding:22px;max-height:92vh;overflow:auto}
+.dialog h3{margin-top:0}.close{float:left;background:none;border:0;color:#fff;font-size:24px}
+.field{width:100%;margin:8px 0 12px;padding:13px;border-radius:10px;border:1px solid #453450;background:#0d0913;color:#fff}
+.status{padding:11px;border-radius:10px;background:#24182f;color:#e7d9f3;font-size:13px;line-height:1.8;margin:10px 0}
+.status.error{background:#3a171d;color:#ffc3c8}.status.ok{background:#123225;color:#b9f4d4}
+.hidden{display:none!important}
+.account-menu{position:absolute;left:15px;top:65px;width:220px;background:#171020;border:1px solid #49345c;border-radius:13px;padding:10px;z-index:20}
+.account-menu button{width:100%;margin:4px 0;text-align:right}
+.notice{font-size:12px;color:var(--muted);line-height:1.9}
+.tvmaze-card{cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.tvmaze-card img{width:100%;height:210px;object-fit:cover}
+.tvmaze-card div{padding:10px}.tvmaze-card small{color:var(--muted)}
+.tvmaze-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tvmaze-tools input{flex:1}
+.tvmaze-episode{padding:12px 0;border-bottom:1px solid var(--line);line-height:1.8;overflow:auto}
+.tvmaze-episode img{width:90px;float:right;margin-left:12px;border-radius:8px}
+.season-buttons{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.episode-card{background:#21182b;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;overflow:auto}
+.episode-card img{width:100px;float:right;margin-left:12px;border-radius:8px}
+.admin-divider{border:0;border-top:1px solid var(--line);margin:22px 0}
+@media(max-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:620px){
+ .nav{padding:12px}.links{order:3;flex-basis:100%}
+ .wrap{padding:0 13px}.hero{padding:25px;min-height:320px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .art{height:190px}.matches-grid,.stream-grid{grid-template-columns:1fr}
+}
 </style>
+</head>
+<body>
 
-<script>
-/* مكتبة الأفلام المجانية من Internet Archive */
+<header class="top">
+<nav class="nav">
+ <div class="logo">جلغيف <b>VIP</b></div>
+ <div class="links">
+  <a href="#" onclick="openPage('home');return false">الرئيسية</a>
+  <a href="#" onclick="openPage('arabic');return false">مسلسلات عربية</a>
+  <a href="#" onclick="openPage('foreign');return false">مسلسلات أجنبية</a>
+  <a href="#" onclick="openPage('movies');return false">الأفلام</a>
+  <a href="#" onclick="openPage('matches');return false">المباريات</a>
+  <a href="#" onclick="openPage('free');return false">مجاني</a>
+  <a href="#" onclick="openPage('vip');return false">VIP</a>
+  <a href="#" onclick="openPage('live');return false">البث المباشر</a>
+  <a href="#" onclick="openPage('archive');return false">المكتبة المجانية</a>
+ </div>
+ <div id="guestActions"><button class="btn gold" onclick="openAuth('login')">تسجيل الدخول</button></div>
+ <div id="userActions" class="hidden"><button class="btn gold" onclick="toggleAccount()">حسابي ▾</button></div>
+ <div class="account-menu hidden" id="accountMenu">
+  <p id="accountEmail">حسابي</p>
+  <button class="btn ghost" onclick="openModal('codeModal')">تفعيل كود اشتراك</button>
+  <button class="btn ghost" onclick="showSubscription()">حالة الاشتراك</button>
+  <button class="btn gold hidden" id="adminMenuBtn" onclick="openAdminPanel()">لوحة الإدارة</button>
+  <button class="btn ghost" onclick="logoutUser()">تسجيل الخروج</button>
+ </div>
+</nav>
+</header>
 
-(function(){
+<main class="wrap">
+<section class="page active" id="page-home">
+ <div class="hero"><div class="hero-content">
+  <div class="gold-text">عالمك الترفيهي في مكان واحد</div>
+  <h1>كل الحكايات<br><span class="gold-text">تبدأ من هنا</span></h1>
+  <p>اكتشف عالماً من الأفلام والمسلسلات، وتابع محتواك المفضل في تجربة مشاهدة عربية.</p>
+  <button class="btn gold" onclick="openPage('arabic')">ابدأ الاستكشاف</button>
+  <button class="btn ghost" onclick="openModal('codeModal')">لديّ كود اشتراك</button>
+ </div></div>
+ <div class="section">
+  <div class="section-head"><h2>الأقسام</h2></div>
+  <div class="grid">
+   <article class="poster" onclick="openPage('arabic')"><div class="art"><strong>المسلسلات العربية</strong></div><div class="poster-info">اكتشف الأعمال العربية</div></article>
+   <article class="poster" onclick="openPage('foreign')"><div class="art"><strong>المسلسلات الأجنبية</strong></div><div class="poster-info">أعمال عالمية متنوعة</div></article>
+   <article class="poster" onclick="openPage('movies')"><div class="art"><strong>الأفلام</strong></div><div class="poster-info">مكتبة الأفلام</div></article>
+   <article class="poster" onclick="openPage('matches')"><div class="art"><strong>المباريات</strong></div><div class="poster-info">مواعيد ونتائج</div></article>
+   <article class="poster" onclick="openPage('free')"><div class="art"><strong>القسم المجاني</strong></div><div class="poster-info">متاح للجميع</div></article>
+   <article class="poster" onclick="openPage('vip')"><div class="art"><strong>VIP</strong></div><div class="poster-info">محتوى المشتركين</div></article>
+  </div>
+ </div>
+</section>
 
-const archivePage = `
+<section class="page" id="page-arabic">
+ <button class="btn ghost back-btn" onclick="openPage('home')">← الرئيسية</button>
+ <div class="page-title"><h1>المسلسلات العربية</h1><p>مسلسلات سعودية وخليجية ومصرية وسورية وغيرها.</p></div>
+ <div class="tvmaze-tools"><input class="search" id="arabicSearch" placeholder="ابحث عن مسلسل عربي" onkeydown="if(event.key==='Enter')searchTVmaze('arabic')"><button class="btn gold" onclick="searchTVmaze('arabic')">بحث</button></div>
+ <div class="grid" id="arabicGrid"><div class="empty">جاري تحميل المسلسلات العربية...</div></div>
+</section>
+
+<section class="page" id="page-foreign">
+ <button class="btn ghost back-btn" onclick="openPage('home')">← الرئيسية</button>
+ <div class="page-title"><h1>المسلسلات الأجنبية</h1><p>اكتشف المسلسلات الأجنبية من مكتبة TVmaze.</p></div>
+ <div class="tvmaze-tools"><input class="search" id="foreignSearch" placeholder="ابحث عن مسلسل أجنبي" onkeydown="if(event.key==='Enter')searchTVmaze('foreign')"><button class="btn gold" onclick="searchTVmaze('foreign')">بحث</button></div>
+ <div class="grid" id="foreignGrid"><div class="empty">جاري تحميل المسلسلات الأجنبية...</div></div>
+ <p class="notice">بيانات المسلسلات والصور من TVmaze، ولا توفر المكتبة ملفات فيديو أو حقوق بث.</p>
+</section>
+
+<section class="page" id="page-movies">
+ <button class="btn ghost back-btn" onclick="openPage('home')">← الرئيسية</button>
+ <div class="page-title"><h1>الأفلام</h1><p>جميع الأفلام المضافة إلى مكتبتنا.</p></div>
+ <input class="search" id="moviesSearch" placeholder="ابحث عن فيلم" oninput="filterPage('movies')">
+ <div class="grid" id="moviesGrid"></div>
+</section>
+
+<section class="page" id="page-matches">
+ <button class="btn ghost back-btn" onclick="openPage('home')">← الرئيسية</button>
+ <div class="page-title"><h1>المباريات</h1><p>مواعيد ونتائج المباريات لمشتركي VIP.</p></div>
+ <button class="btn ghost" onclick="loadMatches()">تحديث المباريات</button>
+ <div id="matchesContent" style="margin-top:18px"></div>
+</section>
+
+<section class="page" id="page-free">
+ <button class="btn ghost back-btn" onclick="openPage('home')">← الرئيسية</button>
+ <div class="page-title"><h1>القسم المجاني</h1><p>المحتوى المتاح لجميع الزوار.</p></div>
+ <input class="search" id="freeSearch" placeholder="ابحث في المجاني" oninput="filterPage('free')">
+ <div class="grid" id="freeGrid"></div>
+</section>
+
+<section class="page" id="page-vip">
+ <button class="btn ghost back-btn" onclick="openPage('home')">← الرئيسية</button>
+ <div class="page-title"><h1>عالم VIP</h1><p>المحتوى الحصري للمشتركين.</p><button class="btn gold" onclick="showSubscription()">اشتراكي</button></p></div>
+ <input class="search" id="vipSearch" placeholder="ابحث في VIP" oninput="filterPage('vip')">
+ <div class="grid" id="vipGrid"></div>
+</section>
+
+<section class="page" id="page-live">
+ <button class="btn ghost back-btn" onclick="openPage('home')">← الرئيسية</button>
+ <div class="page-title"><h1>البث المباشر</h1><p>البثوث التي تملك المنصة حق عرضها.</p></div>
+ <div class="stream-grid" id="streamsGrid"></div>
+</section>
+
 <section class="page" id="page-archive">
  <button class="btn ghost back-btn" onclick="openPage('home')">← الرئيسية</button>
  <div class="page-title">
   <h1>المكتبة المجانية</h1>
-  <p>أعمال أرشيفية متاحة وفق بيانات الترخيص المنشورة لدى Internet Archive.</p>
+  <p>أعمال متاحة للمشاهدة وفق شروط الترخيص.</p>
  </div>
  <div class="tvmaze-tools">
-  <input class="search" id="archiveSearch" placeholder="ابحث عن فيلم أو عمل أرشيفي"
-   onkeydown="if(event.key==='Enter')searchArchive()">
+  <input class="search" id="archiveSearch" placeholder="ابحث عن فيلم أو عمل" onkeydown="if(event.key==='Enter')searchArchive()">
   <button class="btn gold" onclick="searchArchive()">بحث</button>
  </div>
- <p class="notice" id="archiveStatus">اكتب اسم العمل للبحث في المكتبة.</p>
- <div class="grid" id="archiveGrid"></div>
-</section>`;
-
-const archiveModal = `
-<div class="modal" id="archiveModal">
- <div class="dialog" style="width:min(900px,100%)">
-  <button class="close" onclick="closeArchivePlayer()">×</button>
-  <h3 id="archiveTitle">مشاهدة العمل</h3>
-  <iframe id="archiveFrame" class="archive-player"
-   allow="autoplay; fullscreen" allowfullscreen
-   referrerpolicy="strict-origin-when-cross-origin"></iframe>
-  <p class="notice" id="archiveDescription"></p>
-  <a id="archiveSource" target="_blank" rel="noopener"
-   style="color:var(--gold)">صفحة العمل والترخيص في Internet Archive</a>
+ <div class="grid" id="archiveGrid">
+  <div class="empty">ابحث عن عمل لعرض النتائج.</div>
  </div>
-</div>`;
+ <div id="archivePlayer" class="hidden">
+  <h3 id="archiveTitle"></h3>
+  <iframe id="archiveFrame" title="مشغل المكتبة المجانية" style="width:100%;height:450px;border:0;border-radius:12px;background:#000" allowfullscreen loading="lazy"></iframe>
+  <button class="btn ghost" onclick="closeArchivePlayer()">إغلاق المشغل</button>
+ </div>
+ <p class="notice">تحقق من ترخيص كل عمل قبل إعادة عرضه تجارياً؛ وجود العمل في الأرشيف لا يعني تلقائياً امتلاك حقوق بثه أو إعادة توزيعه.</p>
+</section>
+</main>
 
-document.querySelector(".links").insertAdjacentHTML(
- "beforeend",
- '<a href="#" onclick="openPage(\'archive\');return false">المكتبة المجانية</a>'
-);
+<footer class="footer">©️ 2026 جلغيف VIP — جميع الحقوق محفوظة<br>منصة مستقلة لعرض المحتوى المرخّص والمتاح قانونياً.</footer>
 
-document.querySelector("main.wrap").insertAdjacentHTML("beforeend",archivePage);
-document.body.insertAdjacentHTML("beforeend",archiveModal);
+<div class="modal" id="authModal"><div class="dialog">
+ <button class="close" onclick="closeModal('authModal')">×</button>
+ <h3 id="authTitle">تسجيل الدخول</h3><p id="authDesc">ادخل إلى حسابك.</p>
+ <div id="loginView">
+  <input class="field" id="loginEmail" type="email" placeholder="البريد الإلكتروني">
+  <input class="field" id="loginPassword" type="password" placeholder="كلمة المرور">
+  <button class="btn gold" style="width:100%" onclick="login()">تسجيل الدخول</button>
+  <button class="btn ghost" onclick="showAuthView('signup')">إنشاء حساب</button>
+  <button class="btn ghost" onclick="showAuthView('forgot')">نسيت كلمة المرور؟</button>
+ </div>
+ <div id="signupView" class="hidden">
+  <input class="field" id="signupEmail" type="email" placeholder="البريد الإلكتروني">
+  <input class="field" id="signupPassword" type="password" placeholder="كلمة المرور">
+  <input class="field" id="signupPassword2" type="password" placeholder="تأكيد كلمة المرور">
+  <button class="btn gold" style="width:100%" onclick="signup()">إنشاء حساب</button>
+ </div>
+ <div id="verifyView" class="hidden">
+  <input class="field" id="verifyEmail" type="email" placeholder="البريد الإلكتروني">
+  <input class="field" id="verifyCode" placeholder="رمز التحقق">
+  <button class="btn gold" style="width:100%" onclick="verifySignup()">تأكيد البريد</button>
+  <button class="btn ghost" onclick="resendSignupCode()">إعادة إرسال الرمز</button>
+ </div>
+ <div id="forgotView" class="hidden">
+  <input class="field" id="forgotEmail" type="email" placeholder="البريد الإلكتروني">
+  <button class="btn gold" style="width:100%" onclick="sendReset()">إرسال رابط الاستعادة</button>
+ </div>
+ <div id="updatePasswordView" class="hidden">
+  <input class="field" id="newPassword" type="password" placeholder="كلمة المرور الجديدة">
+  <button class="btn gold" style="width:100%" onclick="updatePassword()">حفظ كلمة المرور</button>
+ </div>
+ <div id="authMessage" class="status hidden"></div>
+</div></div>
 
-const archiveGrid=document.getElementById("archiveGrid");
-const archiveStatus=document.getElementById("archiveStatus");
+<div class="modal" id="codeModal"><div class="dialog">
+ <button class="close" onclick="closeModal('codeModal')">×</button>
+ <h3>تفعيل كود الاشتراك</h3>
+ <input class="field" id="activationCode" placeholder="أدخل كود VIP">
+ <button class="btn gold" style="width:100%" onclick="redeemCode()">تفعيل الاشتراك</button>
+ <div id="codeMessage" class="status hidden"></div>
+</div></div>
 
-function allowedArchiveLicense(value){
- const license=String(value||"").toLowerCase().replace(/\/$/,"");
- return license.includes("creativecommons.org/publicdomain/mark/1.0") ||
-        license.includes("creativecommons.org/publicdomain/zero/1.0") ||
-        license.includes("creativecommons.org/licenses/publicdomain/");
+<div class="modal" id="subscriptionModal"><div class="dialog">
+ <button class="close" onclick="closeModal('subscriptionModal')">×</button>
+ <h3>اشتراكي</h3><div id="subscriptionStatus">جاري التحقق...</div>
+ <button class="btn gold" style="width:100%" onclick="closeModal('subscriptionModal');openModal('codeModal')">تفعيل كود اشتراك</button>
+</div></div>
+
+<div class="modal" id="adminModal"><div class="dialog">
+ <button class="close" onclick="closeModal('adminModal')">×</button>
+ <h3>لوحة الإدارة</h3>
+ <label>مدة الاشتراك</label>
+ <select class="field" id="adminDuration"><option value="30">شهر</option><option value="90">3 أشهر</option><option value="180">6 أشهر</option><option value="365">سنة</option></select>
+ <label>عدد الأكواد</label>
+ <input class="field" id="adminQuantity" type="number" min="1" max="50" value="1">
+ <button class="btn gold" style="width:100%" onclick="generateVipCodes()">إنشاء الأكواد</button>
+ <div id="adminMessage" class="status hidden"></div>
+ <textarea class="field" id="generatedCodes" rows="6" readonly></textarea>
+ <button class="btn ghost" onclick="copyGeneratedCodes()">نسخ الأكواد</button>
+
+ <hr class="admin-divider">
+ <h3>إدارة روابط الحلقات</h3>
+ <p class="notice">اختر المسلسل والموسم والحلقة، ثم أضف رابط فيديو تملك حق بثه.</p>
+ <label for="episodeSeries">المسلسل</label>
+ <select class="field" id="episodeSeries" onchange="adminLoadSeasons()"><option value="">اختر المسلسل</option></select>
+ <label for="episodeSeason">الموسم</label>
+ <select class="field" id="episodeSeason" onchange="adminLoadEpisodes()" disabled><option value="">اختر الموسم</option></select>
+ <label for="episodeSelect">الحلقة</label>
+ <select class="field" id="episodeSelect" onchange="adminShowEpisodeLink()" disabled><option value="">اختر الحلقة</option></select>
+ <label for="episodeVideoUrl">رابط الفيديو (MP4 أو M3U8)</label>
+ <input class="field" id="episodeVideoUrl" type="url" placeholder="https://example.com/video.m3u8" dir="ltr">
+ <button class="btn gold" style="width:100%" onclick="adminSaveEpisodeLink()">حفظ رابط الحلقة</button>
+ <div id="episodeAdminMessage" class="status hidden"></div>
+
+ <hr class="admin-divider">
+ <h3>إلغاء اشتراك بواسطة الكود</h3>
+ <input class="field" id="cancelLookupCode" placeholder="كود الاشتراك">
+ <button class="btn ghost" style="width:100%" onclick="lookupSubscriptionCode()">البحث عن الكود</button>
+ <div id="cancelLookupResult" class="status hidden"></div>
+ <button class="btn" id="cancelSubscriptionBtn" style="width:100%;margin-top:8px;background:#8b2638" onclick="cancelSubscriptionByCode()">إلغاء الاشتراك</button>
+ <div id="cancelSubscriptionMessage" class="status hidden"></div>
+</div></div>
+
+<div class="modal" id="playerModal"><div class="dialog" style="width:min(850px,100%)">
+ <button class="close" onclick="closePlayer()">×</button>
+ <h3 id="playerTitle">المشاهدة</h3>
+ <video id="videoPlayer" controls playsinline style="width:100%;max-height:65vh;background:#000"></video>
+ <p id="playerMessage" class="notice"></p>
+</div></div>
+
+<div class="modal" id="tvmazeModal"><div class="dialog" style="width:min(760px,100%)">
+ <button class="close" onclick="closeModal('tvmazeModal')">×</button>
+ <div id="tvmazeDetails"></div>
+</div></div>
+
+<script>
+/* إعداد Supabase */
+const SUPABASE_URL="https://bbtoszmvhcziwuctreth.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_SsMNrvHJ-3TGWKLBjdxmGw_cv9Pdf6O";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+let currentUser=null,currentProfile=null;
+let catalog=[],streams=[],tvmazeCache={};
+let loadedTVmaze={arabic:false,foreign:false};
+let codeLookup=null;
+let activeHls=null;
+let selectedAdminEpisode=null;
+
+function escapeHTML(value=""){
+ return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function safeURL(value){
+ try{const u=new URL(value);return u.protocol==="https:"?u.href:""}catch(e){return ""}
+}
+function openModal(id){document.getElementById(id)?.classList.add("show")}
+function closeModal(id){document.getElementById(id)?.classList.remove("show")}
+function setMessage(id,message,type=""){
+ const el=document.getElementById(id);
+ if(!el)return;
+ el.textContent=message;
+ el.className="status"+(type?" "+type:"");
+}
+function toggleAccount(){document.getElementById("accountMenu").classList.toggle("hidden")}
+
+function openPage(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ const page=document.getElementById("page-"+name);
+ if(!page)return;
+ page.classList.add("active");
+ window.scrollTo({top:0,behavior:"smooth"});
+ history.replaceState(null,"","#"+name);
+ if(name==="matches")loadMatches();
+ if(name==="arabic")loadArabicTVmaze();
+ if(name==="foreign"&&!loadedTVmaze.foreign){
+  loadedTVmaze.foreign=true;
+  loadTVmazeShows();
+ }
 }
 
-function archiveImage(identifier){
- return "https://archive.org/services/img/"+encodeURIComponent(identifier);
+function showAuthView(view){
+ ["login","signup","verify","forgot","updatePassword"].forEach(name=>{
+  document.getElementById(name+"View").classList.toggle("hidden",name!==view);
+ });
+ const titles={login:"تسجيل الدخول",signup:"إنشاء حساب",verify:"تأكيد البريد الإلكتروني",forgot:"استعادة كلمة المرور",updatePassword:"كلمة مرور جديدة"};
+ document.getElementById("authTitle").textContent=titles[view];
+ document.getElementById("authDesc").textContent="جلغيف VIP";
+ document.getElementById("authMessage").classList.add("hidden");
+}
+function openAuth(view="login"){showAuthView(view);openModal("authModal")}
+
+function setLoggedIn(user){
+ currentUser=user;
+ document.getElementById("guestActions").classList.add("hidden");
+ document.getElementById("userActions").classList.remove("hidden");
+ document.getElementById("accountEmail").textContent=user.email||"حسابي";
+}
+function setLoggedOut(){
+ currentUser=null;currentProfile=null;
+ document.getElementById("guestActions").classList.remove("hidden");
+ document.getElementById("userActions").classList.add("hidden");
+ document.getElementById("adminMenuBtn").classList.add("hidden");
+ document.getElementById("accountMenu").classList.add("hidden");
 }
 
-function archiveCard(item){
- const identifier=String(item.identifier||"");
- const title=String(item.title||identifier);
- const year=String(item.year||"");
- const creator=String(item.creator||"");
- const license=String(item.licenseurl||"");
- const safeIdentifier=encodeURIComponent(identifier);
+async function loadProfile(){
+ if(!currentUser)return;
+ const {data,error}=await sb.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
+ if(error)console.error(error);
+ currentProfile=data||{};
+ document.getElementById("adminMenuBtn").classList.toggle("hidden",!currentProfile.is_admin);
+}
 
- return `
- <article class="archive-card">
-  <img src="${archiveImage(identifier)}"
-   alt="${escapeHTML(title)}" loading="lazy"
-   onerror="this.style.display='none'">
-  <div class="archive-info">
-   <b>${escapeHTML(title)}</b>
-   <small>${escapeHTML(year)}${creator?" • "+escapeHTML(creator):""}</small>
-   <div class="archive-license">الترخيص المعلن: ${escapeHTML(license)}</div>
-   <div class="archive-actions">
-    <button class="btn gold"
-     onclick="playArchive('${safeIdentifier}','${escapeHTML(title).replace(/'/g,"&#39;")}','${escapeHTML(license)}')">
-     تشغيل داخل الموقع
-    </button>
-    <a class="btn ghost"
-     href="https://archive.org/details/${safeIdentifier}"
-     target="_blank" rel="noopener">المصدر والترخيص</a>
-   </div>
+async function signup(){
+ const email=document.getElementById("signupEmail").value.trim();
+ const password=document.getElementById("signupPassword").value;
+ const confirm=document.getElementById("signupPassword2").value;
+ if(!email||!password){setMessage("authMessage","أدخل البريد وكلمة المرور","error");return}
+ if(password.length<8){setMessage("authMessage","كلمة المرور يجب أن تكون 8 أحرف على الأقل","error");return}
+ if(password!==confirm){setMessage("authMessage","كلمتا المرور غير متطابقتين","error");return}
+ const {error}=await sb.auth.signUp({email,password});
+ if(error){setMessage("authMessage",error.message,"error");return}
+ document.getElementById("verifyEmail").value=email;
+ showAuthView("verify");
+ setMessage("authMessage","تم إرسال رمز التحقق إلى بريدك الإلكتروني","ok");
+}
+async function verifySignup(){
+ const email=document.getElementById("verifyEmail").value.trim();
+ const token=document.getElementById("verifyCode").value.trim();
+ const {data,error}=await sb.auth.verifyOtp({email,token,type:"signup"});
+ if(error){setMessage("authMessage",error.message,"error");return}
+ currentUser=data.user;
+ await loadProfile();setLoggedIn(currentUser);closeModal("authModal");
+}
+async function resendSignupCode(){
+ const email=document.getElementById("verifyEmail").value.trim();
+ const {error}=await sb.auth.resend({type:"signup",email});
+ setMessage("authMessage",error?error.message:"تم إرسال رمز جديد",error?"error":"ok");
+}
+async function login(){
+ const email=document.getElementById("loginEmail").value.trim();
+ const password=document.getElementById("loginPassword").value;
+ const {data,error}=await sb.auth.signInWithPassword({email,password});
+ if(error){setMessage("authMessage",error.message,"error");return}
+ currentUser=data.user;await loadProfile();setLoggedIn(currentUser);
+ closeModal("authModal");await refreshVipStatus();
+}
+async function sendReset(){
+ const email=document.getElementById("forgotEmail").value.trim();
+ if(!email){setMessage("authMessage","أدخل بريدك الإلكتروني","error");return}
+ const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ setMessage("authMessage",error?error.message:"تم إرسال رابط الاستعادة إلى بريدك",error?"error":"ok");
+}
+async function updatePassword(){
+ const password=document.getElementById("newPassword").value;
+ if(password.length<8){setMessage("authMessage","كلمة المرور قصيرة جداً","error");return}
+ const {error}=await sb.auth.updateUser({password});
+ if(error){setMessage("authMessage",error.message,"error");return}
+ setMessage("authMessage","تم تحديث كلمة المرور","ok");
+}
+async function logoutUser(){await sb.auth.signOut();setLoggedOut();closeModal("authModal")}
+
+function openAdminPanel(){
+ if(!currentProfile?.is_admin){alert("غير مصرح لك");return}
+ openModal("adminModal");
+ adminLoadSeries();
+}
+
+async function generateVipCodes(){
+ if(!currentProfile?.is_admin)return;
+ const count=Math.max(1,Math.min(50,Number(document.getElementById("adminQuantity").value)||1));
+ const days=Number(document.getElementById("adminDuration").value)||30;
+ const {data,error}=await sb.rpc("admin_create_subscription_codes",{p_count:count,p_days:days});
+ if(error){setMessage("adminMessage",error.message,"error");return}
+ const codes=(data||[]).map(item=>item.code||item);
+ document.getElementById("generatedCodes").value=codes.join("\n");
+ setMessage("adminMessage","تم إنشاء الأكواد بنجاح","ok");
+}
+async function copyGeneratedCodes(){
+ const value=document.getElementById("generatedCodes").value;
+ if(!value)return;
+ try{await navigator.clipboard.writeText(value);setMessage("adminMessage","تم نسخ الأكواد","ok")}
+ catch(e){setMessage("adminMessage","تعذر النسخ التلقائي","error")}
+}
+async function lookupSubscriptionCode(){
+ if(!currentProfile?.is_admin)return;
+ const code=document.getElementById("cancelLookupCode").value.trim();
+ if(!code)return;
+ const {data,error}=await sb.rpc("admin_lookup_subscription_code",{p_code:code});
+ if(error){setMessage("cancelLookupResult",error.message,"error");return}
+ codeLookup=code;
+ setMessage("cancelLookupResult",JSON.stringify(data),"ok");
+ document.getElementById("cancelSubscriptionBtn").style.display="block";
+}
+async function cancelSubscriptionByCode(){
+ if(!currentProfile?.is_admin||!codeLookup)return;
+ if(!confirm("هل تريد إلغاء الاشتراك المرتبط بهذا الكود؟"))return;
+ const {error}=await sb.rpc("admin_cancel_subscription_by_code",{p_code:codeLookup});
+ if(error){setMessage("cancelSubscriptionMessage",error.message,"error");return}
+ setMessage("cancelSubscriptionMessage","تم إلغاء الاشتراك","ok");codeLookup=null;
+}
+async function redeemCode(){
+ if(!currentUser){openAuth("login");return}
+ const code=document.getElementById("activationCode").value.trim();
+ if(!code){setMessage("codeMessage","أدخل كود الاشتراك","error");return}
+ const {error}=await sb.rpc("redeem_subscription_code",{p_code:code});
+ if(error){setMessage("codeMessage",error.message,"error");return}
+ setMessage("codeMessage","تم تفعيل اشتراك VIP بنجاح","ok");await refreshVipStatus();
+}
+async function isVipActive(){
+ if(!currentUser)return false;
+ const {data,error}=await sb.from("subscriptions").select("id")
+ .eq("user_id",currentUser.id).eq("status","active")
+ .lte("starts_at",new Date().toISOString())
+ .gt("expires_at",new Date().toISOString()).limit(1);
+ return !error&&!!data?.length;
+}
+async function showSubscription(){
+ openModal("subscriptionModal");
+ const active=await isVipActive();
+ document.getElementById("subscriptionStatus").textContent=active?
+ "اشتراك VIP الخاص بك نشط حالياً.":"لا يوجد اشتراك VIP نشط في حسابك.";
+}
+async function refreshVipStatus(){
+ const active=await isVipActive();
+ if(!active&&document.getElementById("page-matches").classList.contains("active"))renderMatchesLock();
+}
+
+/* إدارة روابط الحلقات من لوحة المدير */
+function resetEpisodeSelects(){
+ document.getElementById("episodeSeason").innerHTML='<option value="">اختر الموسم</option>';
+ document.getElementById("episodeSelect").innerHTML='<option value="">اختر الحلقة</option>';
+ document.getElementById("episodeSeason").disabled=true;
+ document.getElementById("episodeSelect").disabled=true;
+ document.getElementById("episodeVideoUrl").value="";
+ selectedAdminEpisode=null;
+}
+async function adminLoadSeries(){
+ if(!currentProfile?.is_admin)return;
+ const select=document.getElementById("episodeSeries");
+ select.innerHTML='<option value="">جاري تحميل المسلسلات...</option>';
+ resetEpisodeSelects();
+ const {data,error}=await sb.from("content").select("id,title")
+  .eq("kind","series").order("title");
+ if(error){
+  console.error("Admin series:",error);
+  select.innerHTML='<option value="">تعذر تحميل المسلسلات</option>';
+  setMessage("episodeAdminMessage",error.message,"error");
+  return;
+ }
+ select.innerHTML='<option value="">اختر المسلسل</option>'+
+  (data||[]).map(item=>`<option value="${escapeHTML(item.id)}">${escapeHTML(item.title)}</option>`).join("");
+ if(!data?.length)select.innerHTML='<option value="">لا توجد مسلسلات في قاعدة البيانات</option>';
+}
+async function adminLoadSeasons(){
+ const seriesId=document.getElementById("episodeSeries").value;
+ resetEpisodeSelects();
+ if(!seriesId)return;
+ const select=document.getElementById("episodeSeason");
+ select.innerHTML='<option value="">جاري تحميل المواسم...</option>';
+ const {data,error}=await sb.from("series_seasons").select("id,season_number,title")
+  .eq("series_id",seriesId).order("season_number");
+ if(error){
+  console.error("Admin seasons:",error);
+  select.innerHTML='<option value="">تعذر تحميل المواسم</option>';
+  setMessage("episodeAdminMessage",error.message,"error");
+  return;
+ }
+ select.innerHTML='<option value="">اختر الموسم</option>'+
+  (data||[]).map(item=>`<option value="${escapeHTML(item.id)}">الموسم ${Number(item.season_number)}${item.title?" - "+escapeHTML(item.title):""}</option>`).join("");
+ select.disabled=false;
+ if(!data?.length)select.innerHTML='<option value="">لا توجد مواسم لهذا المسلسل</option>';
+}
+async function adminLoadEpisodes(){
+ const seasonId=document.getElementById("episodeSeason").value;
+ const select=document.getElementById("episodeSelect");
+ select.innerHTML='<option value="">جاري تحميل الحلقات...</option>';
+ select.disabled=true;
+ document.getElementById("episodeVideoUrl").value="";
+ selectedAdminEpisode=null;
+ if(!seasonId){
+  select.innerHTML='<option value="">اختر الحلقة</option>';
+  return;
+ }
+ const {data,error}=await sb.from("series_episodes").select("id,episode_number,title,stream_url")
+  .eq("season_id",seasonId).order("episode_number");
+ if(error){
+  console.error("Admin episodes:",error);
+  select.innerHTML='<option value="">تعذر تحميل الحلقات</option>';
+  setMessage("episodeAdminMessage",error.message,"error");
+  return;
+ }
+ select.innerHTML='<option value="">اختر الحلقة</option>'+
+  (data||[]).map(item=>`<option value="${escapeHTML(item.id)}">${"الحلقة "+Number(item.episode_number)}${item.title?" - "+escapeHTML(item.title):""}</option>`).join("");
+ select.disabled=false;
+ if(!data?.length)select.innerHTML='<option value="">لا توجد حلقات لهذا الموسم</option>';
+}
+async function adminShowEpisodeLink(){
+ const episodeId=document.getElementById("episodeSelect").value;
+ const input=document.getElementById("episodeVideoUrl");
+ input.value="";
+ selectedAdminEpisode=null;
+ if(!episodeId)return;
+ const {data,error}=await sb.from("series_episodes").select("id,stream_url,title")
+  .eq("id",episodeId).single();
+ if(error){
+  console.error("Episode link:",error);
+  setMessage("episodeAdminMessage",error.message,"error");
+  return;
+ }
+ selectedAdminEpisode=data.id;
+ input.value=data.stream_url||"";
+ setMessage("episodeAdminMessage",data.stream_url?"تم تحميل رابط الحلقة الحالي.":"هذه الحلقة لا تحتوي على رابط بعد.","");
+}
+async function adminSaveEpisodeLink(){
+ if(!currentProfile?.is_admin){setMessage("episodeAdminMessage","غير مصرح لك بتنفيذ هذا الإجراء.","error");return}
+ const episodeId=document.getElementById("episodeSelect").value;
+ const rawUrl=document.getElementById("episodeVideoUrl").value.trim();
+ if(!episodeId){setMessage("episodeAdminMessage","اختر الحلقة أولاً.","error");return}
+ if(!rawUrl){setMessage("episodeAdminMessage","أدخل رابط الفيديو.","error");return}
+ const url=safeURL(rawUrl);
+ if(!url){setMessage("episodeAdminMessage","الرابط يجب أن يبدأ بـ HTTPS.","error");return}
+ const {error}=await sb.from("series_episodes").update({stream_url:url})
+  .eq("id",episodeId);
+ if(error){
+  console.error("Save episode link:",error);
+  setMessage("episodeAdminMessage","تعذر حفظ الرابط: "+error.message,"error");
+  return;
+ }
+ selectedAdminEpisode=episodeId;
+ setMessage("episodeAdminMessage","تم حفظ رابط الحلقة بنجاح.","ok");
+}
+
+/* مشغل MP4 وHLS */
+function destroyActiveHls(){
+ if(activeHls){
+  try{activeHls.destroy()}catch(e){console.warn(e)}
+  activeHls=null;
+ }
+}
+function playVideo(url,title){
+ const safe=safeURL(url);
+ if(!safe){alert("رابط الفيديو غير صالح. يجب أن يكون HTTPS.");return}
+ const player=document.getElementById("videoPlayer");
+ const message=document.getElementById("playerMessage");
+ destroyActiveHls();
+ player.pause();
+ player.removeAttribute("src");
+ player.load();
+ document.getElementById("playerTitle").textContent=title||"المشاهدة";
+ message.textContent="";
+ openModal("playerModal");
+
+ const isHls=/\.m3u8(?:$|\?)/i.test(safe);
+ if(isHls&&window.Hls&&Hls.isSupported()){
+  activeHls=new Hls({enableWorker:true});
+  activeHls.loadSource(safe);
+  activeHls.attachMedia(player);
+  activeHls.on(Hls.Events.MANIFEST_PARSED,()=>{
+   player.play().catch(()=>{message.textContent="اضغط تشغيل لبدء المشاهدة."});
+  });
+  activeHls.on(Hls.Events.ERROR,(event,data)=>{
+   if(data.fatal){
+    message.textContent="تعذر تشغيل البث. تحقق من الرابط أو إعدادات CORS في مصدر الفيديو.";
+    destroyActiveHls();
+   }
+  });
+ }else{
+  if(isHls&&player.canPlayType("application/vnd.apple.mpegurl")){
+   player.src=safe;
+  }else{
+   player.src=safe;
+  }
+  player.play().catch(()=>{
+   message.textContent="اضغط زر التشغيل. إذا لم يعمل الفيديو فتحقق من صحة الرابط ودعم مصدره.";
+  });
+ }
+}
+
+/* كروت المحتوى العام */
+function card(item){
+ const image=safeURL(item.poster_path||item.poster||"");
+ const vip=item.access==="vip";
+ return `<article class="poster" data-title="${escapeHTML(item.title)}" onclick="openContent('${escapeHTML(item.id)}')">
+  <div class="art">
+   ${image?`<img src="${escapeHTML(image)}" alt="${escapeHTML(item.title)}" loading="lazy">`:`<strong>${escapeHTML(item.title)}</strong>`}
+   <span class="tag ${vip?"":"free"}">${vip?"VIP":"مجاني"}</span>
   </div>
+  <div class="poster-info"><b>${escapeHTML(item.title)}</b><small>${escapeHTML(item.release_year||item.year||"")} • ${escapeHTML(item.genre||"")}</small></div>
  </article>`;
 }
-
-window.searchArchive=async function(){
- const query=document.getElementById("archiveSearch").value.trim();
- if(!query){
-  archiveStatus.textContent="اكتب اسم الفيلم أو العمل الذي تبحث عنه.";
+function arabicSeriesCard(item){
+ const image=safeURL(item.poster_path||item.poster||"");
+ return `<article class="tvmaze-card" onclick="openTVmazeShow('${escapeHTML(item.id)}')">
+  ${image?`<img src="${escapeHTML(image)}" alt="${escapeHTML(item.title)}" loading="lazy">`:`<div class="art"><strong>${escapeHTML(item.title)}</strong></div>`}
+  <div><b>${escapeHTML(item.title)}</b><br><small>${escapeHTML(item.release_year||"")}</small></div>
+ </article>`;
+}
+async function loadArabicTVmaze(){
+ const grid=document.getElementById("arabicGrid");
+ if(!grid)return;
+ grid.innerHTML='<div class="empty">جاري تحميل المسلسلات العربية من قاعدة البيانات...</div>';
+ const {data,error}=await sb.from("content").select("*")
+  .eq("is_published",true).eq("kind","series").eq("language","Arabic")
+  .order("created_at",{ascending:false});
+ if(error){
+  console.error("Arabic catalog:",error);
+  grid.innerHTML='<div class="empty">تعذر تحميل المسلسلات العربية. تحقق من صلاحيات قراءة جدول content.</div>';
   return;
  }
+ grid.innerHTML=data?.length?data.map(arabicSeriesCard).join(""):'<div class="empty">لا توجد مسلسلات عربية مستوردة حالياً.</div>';
+}
 
- archiveGrid.innerHTML='<div class="empty">جاري البحث في المكتبة...</div>';
- archiveStatus.textContent="يتم البحث عن الأعمال ذات بيانات الترخيص المناسبة.";
+/* محتوى الأفلام والمجاني وVIP */
+function renderCatalog(){
+ const movies=document.getElementById("moviesGrid");
+ const free=document.getElementById("freeGrid");
+ const vip=document.getElementById("vipGrid");
+ movies.innerHTML="";free.innerHTML="";vip.innerHTML="";
+ catalog.forEach(item=>{
+  const kind=String(item.kind||"").toLowerCase();
+  if(kind==="series")return;
+  if(kind==="movie"||kind==="film")movies.insertAdjacentHTML("beforeend",card(item));
+  if(item.access==="vip")vip.insertAdjacentHTML("beforeend",card(item));
+  else free.insertAdjacentHTML("beforeend",card(item));
+ });
+ [movies,free,vip].forEach(el=>{
+  if(!el.children.length)el.innerHTML='<div class="empty">لا يوجد محتوى مضاف في هذا القسم حالياً.</div>';
+ });
+}
+function filterPage(name){
+ const input=document.getElementById(name+"Search");
+ const query=(input?.value||"").toLowerCase();
+ const grid=document.getElementById(name+"Grid");
+ if(!grid)return;
+ grid.querySelectorAll(".poster").forEach(item=>{
+  item.style.display=item.dataset.title.toLowerCase().includes(query)?"":"none";
+ });
+}
+async function loadCatalog(){
+ const {data,error}=await sb.from("content").select("*").eq("is_published",true).order("created_at",{ascending:false});
+ if(error)console.error("Catalog:",error);
+ catalog=data||[];renderCatalog();
+ const {data:streamData,error:streamError}=await sb.from("live_streams").select("*");
+ if(streamError)console.error("Streams:",streamError);
+ streams=streamData||[];renderStreams();
+}
+async function openContent(id){
+ const item=catalog.find(x=>String(x.id)===String(id));
+ if(!item)return;
+ if(item.access==="vip"&&!await isVipActive()){showSubscription();return}
+ if(!item.stream_url){alert("لا يوجد رابط مشاهدة لهذا المحتوى حالياً");return}
+ playVideo(item.stream_url,item.title);
+}
+function renderStreams(){
+ const grid=document.getElementById("streamsGrid");
+ if(!streams.length){grid.innerHTML='<div class="empty">لا توجد بثوث مضافة حالياً.</div>';return}
+ grid.innerHTML=streams.map(item=>`
+  <article class="stream-card">
+   <span class="tag ${item.access==="vip"?"":"free"}">${item.access==="vip"?"VIP":"مجاني"}</span>
+   <h3>${escapeHTML(item.title)}</h3><p>${escapeHTML(item.description||"")}</p>
+   <button class="btn gold" onclick="playStream('${escapeHTML(item.id)}')">مشاهدة البث</button>
+  </article>`).join("");
+}
+async function playStream(id){
+ const item=streams.find(x=>String(x.id)===String(id));
+ if(!item)return;
+ if(item.access==="vip"&&!await isVipActive()){showSubscription();return}
+ if(!item.stream_url){alert("لا يوجد رابط بث مضاف");return}
+ playVideo(item.stream_url,item.title);
+}
 
+/* TVmaze للمسلسلات الأجنبية - بيانات فقط */
+function tvCard(show){
+ const image=safeURL(show.image?.medium||show.image?.original);
+ return `<article class="tvmaze-card" onclick="openForeignTVmazeShow(${Number(show.id)})">
+  ${image?`<img src="${escapeHTML(image)}" alt="${escapeHTML(show.name)}" loading="lazy">`:`<div class="art"><strong>${escapeHTML(show.name)}</strong></div>`}
+  <div><b>${escapeHTML(show.name)}</b><br><small>${escapeHTML(show.premiered||"")}</small></div>
+ </article>`;
+}
+async function loadTVmazeShows(){
+ const grid=document.getElementById("foreignGrid");
+ if(!grid)return;
+ grid.innerHTML='<div class="empty">جاري تحميل المسلسلات الأجنبية...</div>';
  try{
-  const params=new URLSearchParams({
-   q:'mediatype:movies AND title:('+query+')',
-   fl[]:"identifier",
-   rows:"60",
-   page:"1",
-   output:"json"
-  });
-
-  params.append("fl[]","title");
-  params.append("fl[]","year");
-  params.append("fl[]","creator");
-  params.append("fl[]","licenseurl");
-
-  const response=await fetch(
-   "https://archive.org/advancedsearch.php?"+params.toString()
-  );
-
-  if(!response.ok)throw new Error("Search unavailable");
-
-  const result=await response.json();
-  const docs=result?.response?.docs||[];
-
-  const approved=docs.filter(item=>
-   item.identifier&&allowedArchiveLicense(item.licenseurl)
-  );
-
-  if(!approved.length){
-   archiveGrid.innerHTML='<div class="empty">لم نجد نتائج تحمل ترخيصاً معلناً من الأنواع المحددة. جرّب كلمة بحث أخرى.</div>';
-   archiveStatus.textContent="لم تظهر نتائج مطابقة.";
+  const response=await fetch("https://api.tvmaze.com/shows?page=0");
+  if(!response.ok)throw new Error("TVmaze unavailable");
+  const shows=await response.json();
+  const foreign=shows.filter(show=>show.language&&show.language!=="Arabic");
+  grid.innerHTML=foreign.length?foreign.slice(0,60).map(tvCard).join(""):'<div class="empty">لا توجد نتائج.</div>';
+ }catch(error){
+  console.error(error);
+  grid.innerHTML='<div class="empty">تعذر تحميل المسلسلات الأجنبية حالياً.</div>';
+ }
+}
+async function searchTVmaze(type){
+ const input=document.getElementById(type==="arabic"?"arabicSearch":"foreignSearch");
+ const grid=document.getElementById(type==="arabic"?"arabicGrid":"foreignGrid");
+ const query=input.value.trim();
+ if(type==="arabic"){
+  grid.innerHTML='<div class="empty">جاري البحث في قاعدة البيانات...</div>';
+  let request=sb.from("content").select("*").eq("is_published",true)
+   .eq("kind","series").eq("language","Arabic");
+  if(query)request=request.ilike("title","%"+query+"%");
+  const {data,error}=await request.order("created_at",{ascending:false});
+  if(error){
+   console.error(error);
+   grid.innerHTML='<div class="empty">تعذر البحث في المسلسلات العربية.</div>';
    return;
   }
-
-  archiveGrid.innerHTML=approved.map(archiveCard).join("");
-  archiveStatus.textContent="عدد النتائج المطابقة: "+approved.length+
-   ". تحقق من صفحة كل عمل وشروط ترخيصه قبل عرضه تجارياً.";
-
- }catch(error){
-  console.error("Internet Archive:",error);
-  archiveGrid.innerHTML='<div class="empty">تعذر الاتصال بالمكتبة حالياً. حاول مرة أخرى.</div>';
-  archiveStatus.textContent="حدث خطأ أثناء البحث.";
- }
-};
-
-window.playArchive=function(identifier,title,license){
- let decoded="";
- try{decoded=decodeURIComponent(identifier)}catch(e){return}
-
- if(!decoded||!/^[a-zA-Z0-9._-]+$/.test(decoded)){
-  alert("معرّف العمل غير صالح.");
+  grid.innerHTML=data?.length?data.map(arabicSeriesCard).join(""):'<div class="empty">لم يتم العثور على نتائج.</div>';
   return;
  }
+ if(!query){loadTVmazeShows();return}
+ grid.innerHTML='<div class="empty">جاري البحث...</div>';
+ try{
+  const response=await fetch("https://api.tvmaze.com/search/shows?q="+encodeURIComponent(query));
+  if(!response.ok)throw new Error("Search failed");
+  const results=await response.json();
+  const shows=results.map(x=>x.show).filter(s=>s.language&&s.language!=="Arabic");
+  grid.innerHTML=shows.length?shows.map(tvCard).join(""):'<div class="empty">لم يتم العثور على نتائج.</div>';
+ }catch(error){grid.innerHTML='<div class="empty">تعذر البحث حالياً.</div>'}
+}
 
+/* فتح مسلسل عربي من Supabase وعرض مواسمه وحلقاته */
+async function openTVmazeShow(contentId){
+ const details=document.getElementById("tvmazeDetails");
+ details.innerHTML='<div class="empty">جاري تحميل المسلسل والمواسم...</div>';
+ openModal("tvmazeModal");
+ try{
+  const {data:show,error:showError}=await sb.from("content").select("*").eq("id",contentId).single();
+  if(showError)throw showError;
+  const {data:seasons,error:seasonError}=await sb.from("series_seasons").select("*")
+   .eq("series_id",contentId).eq("is_published",true).order("season_number");
+  if(seasonError)throw seasonError;
+  const image=safeURL(show.poster_path||show.poster||"");
+  details.innerHTML=`
+   ${image?`<img src="${escapeHTML(image)}" alt="" style="width:120px;float:right;margin-left:14px;border-radius:10px">`:""}
+   <h2>${escapeHTML(show.title)}</h2>
+   <p>${escapeHTML(show.release_year||"")} • ${escapeHTML(show.genre||"")}</p>
+   <p>${escapeHTML(show.description||"")}</p>
+   <hr><h3>المواسم</h3>
+   <div class="season-buttons" id="arabicSeasonButtons">
+    ${(seasons||[]).map((season,index)=>`
+     <button class="btn ${index===0?"gold":"ghost"}" onclick="loadArabicEpisodes('${escapeHTML(season.id)}',this)">
+      الموسم ${Number(season.season_number)}
+     </button>`).join("")}
+   </div>
+   <div id="arabicEpisodes">
+    <div class="empty">${seasons?.length?"جاري تحميل الحلقات...":"لا توجد مواسم منشورة لهذا المسلسل حتى الآن."}</div>
+   </div>`;
+  if(seasons?.length){
+   const firstButton=document.querySelector("#arabicSeasonButtons button");
+   if(firstButton)await loadArabicEpisodes(seasons[0].id,firstButton);
+  }
+ }catch(error){
+  console.error("Arabic series details:",error);
+  details.innerHTML='<div class="empty">تعذر تحميل تفاصيل المسلسل أو مواسمه. تحقق من صلاحيات قراءة الجداول.</div>';
+ }
+}
+async function loadArabicEpisodes(seasonId,button){
+ const box=document.getElementById("arabicEpisodes");
+ if(!box)return;
+ document.querySelectorAll("#arabicSeasonButtons button").forEach(btn=>btn.classList.remove("gold"));
+ button?.classList.add("gold");
+ box.innerHTML='<div class="empty">جاري تحميل الحلقات...</div>';
+ const {data:episodes,error}=await sb.from("series_episodes").select("*")
+  .eq("season_id",seasonId).eq("is_published",true).order("episode_number");
+ if(error){
+  console.error("Episodes:",error);
+  box.innerHTML='<div class="empty">تعذر تحميل الحلقات. تحقق من سياسة القراءة في Supabase.</div>';
+  return;
+ }
+ if(!episodes?.length){
+  box.innerHTML='<div class="empty">لا توجد حلقات منشورة لهذا الموسم حتى الآن.</div>';
+  return;
+ }
+ box.innerHTML=episodes.map(ep=>{
+  const image=safeURL(ep.poster_url||"");
+  return `<article class="episode-card">
+   ${image?`<img src="${escapeHTML(image)}" alt="">`:""}
+   <b>${escapeHTML(ep.title||"الحلقة "+ep.episode_number)}</b>
+   <p class="notice">الحلقة ${Number(ep.episode_number)}
+    ${ep.airdate?" • "+escapeHTML(ep.airdate):""}
+    ${ep.runtime?" • "+Number(ep.runtime)+" دقيقة":""}</p>
+   <p>${escapeHTML(ep.description||"")}</p>
+   ${ep.stream_url
+    ?`<button class="btn gold" onclick="playArabicEpisode('${escapeHTML(ep.id)}')">مشاهدة الحلقة</button>`
+    :`<small class="notice">بيانات الحلقة متوفرة، لكن لا يوجد فيديو مضاف حالياً.</small>`}
+  </article>`;
+ }).join("");
+}
+async function playArabicEpisode(episodeId){
+ const {data:episode,error}=await sb.from("series_episodes").select("*")
+  .eq("id",episodeId).eq("is_published",true).single();
+ if(error||!episode){alert("تعذر العثور على الحلقة.");return}
+ if(!episode.stream_url){alert("لا يوجد فيديو متاح لهذه الحلقة.");return}
+ const {data:season,error:seasonError}=await sb.from("series_seasons")
+  .select("series_id").eq("id",episode.season_id).single();
+ if(seasonError){alert("تعذر التحقق من بيانات المسلسل.");return}
+ const {data:content,error:contentError}=await sb.from("content")
+  .select("access").eq("id",season.series_id).single();
+ if(contentError){alert("تعذر التحقق من صلاحية المشاهدة.");return}
+ if(content?.access==="vip"&&!await isVipActive()){showSubscription();return}
+ playVideo(episode.stream_url,episode.title||"مشاهدة الحلقة");
+}
+
+/* تفاصيل المسلسلات الأجنبية - بيانات TVmaze فقط */
+async function openForeignTVmazeShow(id){
+ const details=document.getElementById("tvmazeDetails");
+ details.innerHTML='<p>جاري تحميل التفاصيل والحلقات...</p>';
+ openModal("tvmazeModal");
+ try{
+  let cached=tvmazeCache[id];
+  if(!cached){
+   const [a,b]=await Promise.all([
+    fetch(`https://api.tvmaze.com/shows/${Number(id)}`),
+    fetch(`https://api.tvmaze.com/shows/${Number(id)}/episodes?specials=1`)
+   ]);
+   if(!a.ok||!b.ok)throw new Error("Failed");
+   cached={show:await a.json(),episodes:await b.json()};
+   tvmazeCache[id]=cached;
+  }
+  const show=cached.show;
+  const episodes=cached.episodes;
+  const image=safeURL(show.image?.original||show.image?.medium);
+  details.innerHTML=`
+   ${image?`<img src="${escapeHTML(image)}" alt="" style="width:120px;float:right;margin-left:14px;border-radius:10px">`:""}
+   <h2>${escapeHTML(show.name)}</h2>
+   <p>${escapeHTML(show.premiered||"")} • ${escapeHTML((show.genres||[]).join("، "))}</p>
+   <div>${escapeHTML((show.summary||"").replace(/<[^>]*>/g," "))}</div>
+   <p><a href="${escapeHTML(safeURL(show.url))}" target="_blank" rel="noopener" style="color:var(--gold)">صفحة المسلسل في TVmaze</a></p>
+   <hr><h3>الحلقات</h3>
+   ${episodes.map(ep=>`<div class="tvmaze-episode">
+    <b>${escapeHTML(ep.name||"حلقة")}</b><br>
+    <small>الموسم ${Number(ep.season)||0} • الحلقة ${Number(ep.number)||0} • ${escapeHTML(ep.airdate||"")}</small>
+    <div>${escapeHTML((ep.summary||"").replace(/<[^>]*>/g," "))}</div>
+   </div>`).join("")}
+   <p class="notice">بيانات وصور من TVmaze. لا يوفر هذا القسم تشغيل الحلقات.</p>`;
+ }catch(error){
+  console.error(error);details.innerHTML="<p>تعذر تحميل التفاصيل حالياً.</p>";
+ }
+}
+
+/* المباريات - تتطلب اشتراك VIP */
+function matchTime(value){
+ if(!value)return "موعد غير محدد";
+ const date=new Date(value);
+ if(Number.isNaN(date.getTime()))return "موعد غير محدد";
+ return date.toLocaleString("ar-SA",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+}
+function renderMatchesLock(){
+ const box=document.getElementById("matchesContent");
+ if(!box)return;
+ box.innerHTML=`<div class="empty"><h3>قسم المباريات للمشتركين فقط</h3>
+  <p>فعّل اشتراك VIP لمشاهدة جدول المباريات.</p>
+  <button class="btn gold" onclick="showSubscription()">تفعيل الاشتراك</button></div>`;
+}
+function renderMatches(matches){
+ const box=document.getElementById("matchesContent");
+ if(!box)return;
+ if(!matches||!matches.length){box.innerHTML='<div class="empty">لا توجد مباريات متاحة حالياً.</div>';return}
+ box.innerHTML=matches.map(match=>{
+  const home=match.homeTeam?.name||match.home_team||match.home||"الفريق الأول";
+  const away=match.awayTeam?.name||match.away_team||match.away||"الفريق الثاني";
+  const competition=match.competition?.name||match.league||match.competition||"مباراة";
+  const date=match.utcDate||match.date||match.fixture?.date;
+  const status=match.status?.long||match.status||"لم تبدأ";
+  const scoreHome=match.score?.fullTime?.home??match.home_score??"-";
+  const scoreAway=match.score?.fullTime?.away??match.away_score??"-";
+  return `<article class="stream-card match-card">
+   <small>${escapeHTML(competition)}</small><h3>${escapeHTML(home)} × ${escapeHTML(away)}</h3>
+   <h2>${escapeHTML(String(scoreHome))} - ${escapeHTML(String(scoreAway))}</h2>
+   <p>${escapeHTML(matchTime(date))}</p><small>${escapeHTML(status)}</small>
+  </article>`;
+ }).join("");
+}
+async function loadMatches(){
+ const box=document.getElementById("matchesContent");
+ if(!box)return;
+ if(!await isVipActive()){renderMatchesLock();return}
+ box.innerHTML='<div class="empty">جاري تحميل المباريات...</div>';
+ try{
+  const {data,error}=await sb.functions.invoke("quick-function");
+  if(error)throw error;
+  let matches=[];
+  if(Array.isArray(data))matches=data;
+  else if(Array.isArray(data?.matches))matches=data.matches;
+  else if(Array.isArray(data?.response))matches=data.response;
+  else if(Array.isArray(data?.fixtures))matches=data.fixtures;
+  renderMatches(matches);
+ }catch(error){
+  console.error("Matches error:",error);
+  box.innerHTML='<div class="empty">تعذر تحميل المباريات حالياً. تأكد من إعداد وظيفة المباريات في Supabase.</div>';
+ }
+}
+
+/* المكتبة المجانية - Internet Archive */
+async function searchArchive(){
+ const query=document.getElementById("archiveSearch").value.trim();
+ const grid=document.getElementById("archiveGrid");
+ if(!query){
+  grid.innerHTML='<div class="empty">اكتب اسم العمل للبحث.</div>';
+  return;
+ }
+ grid.innerHTML='<div class="empty">جاري البحث في Internet Archive...</div>';
+ try{
+  const params=new URLSearchParams();
+  params.set("q",`mediatype:movies AND title:(${query})`);
+  params.set("fl[]","identifier");
+  params.set("fl[]","title");
+  params.set("fl[]","year");
+  params.set("fl[]","licenseurl");
+  params.set("rows","30");
+  params.set("page","1");
+  params.set("output","json");
+  const response=await fetch("https://archive.org/advancedsearch.php?"+params.toString());
+  if(!response.ok)throw new Error("Archive search failed");
+  const data=await response.json();
+  const docs=data.response?.docs||[];
+  const allowed=docs.filter(item=>{
+   const license=String(item.licenseurl||"").toLowerCase();
+   return license.includes("publicdomain")||
+    license.includes("creativecommons.org/publicdomain")||
+    license.includes("creativecommons.org/licenses/by/");
+  });
+  if(!allowed.length){
+   grid.innerHTML='<div class="empty">لم نجد نتائج تحمل بيانات ترخيص مناسبة. جرّب كلمة بحث أخرى.</div>';
+   return;
+  }
+  grid.innerHTML=allowed.map(item=>`
+   <article class="poster" onclick="playArchive('${escapeHTML(item.identifier)}','${escapeHTML(item.title||"عمل أرشيفي")}')">
+    <div class="art"><strong>${escapeHTML(item.title||"عمل أرشيفي")}</strong><span class="tag free">أرشيف</span></div>
+    <div class="poster-info"><b>${escapeHTML(item.title||"عمل أرشيفي")}</b><small>${escapeHTML(item.year||"")}</small></div>
+   </article>
+  `).join("");
+ }catch(error){
+  console.error("Internet Archive:",error);
+  grid.innerHTML='<div class="empty">تعذر الاتصال بالمكتبة حالياً. حاول مرة أخرى.</div>';
+ }
+}
+function playArchive(identifier,title){
+ if(!/^[a-zA-Z0-9_-]+$/.test(identifier))return;
  document.getElementById("archiveTitle").textContent=title;
- document.getElementById("archiveDescription").textContent=
-  "الترخيص المعلن: "+license+
-  " — تحقق من صفحة المصدر ومن حق الاستخدام التجاري والبث قبل إتاحة العمل للمشتركين.";
+ document.getElementById("archiveFrame").src="https://archive.org/embed/"+encodeURIComponent(identifier);
+ document.getElementById("archivePlayer").classList.remove("hidden");
+ document.getElementById("archivePlayer").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function closeArchivePlayer(){
+ document.getElementById("archiveFrame").src="";
+ document.getElementById("archivePlayer").classList.add("hidden");
+}
 
- document.getElementById("archiveSource").href=
-  "https://archive.org/details/"+encodeURIComponent(decoded);
+/* إغلاق مشغل الفيديو */
+function closePlayer(){
+ const player=document.getElementById("videoPlayer");
+ destroyActiveHls();
+ if(player){
+  player.pause();
+  player.removeAttribute("src");
+  player.load();
+ }
+ closeModal("playerModal");
+}
 
- document.getElementById("archiveFrame").src=
-  "https://archive.org/embed/"+encodeURIComponent(decoded);
+/* بدء الموقع */
+async function init(){
+ if(!window.supabase){console.error("Supabase library not loaded");return}
+ const {data:{session}}=await sb.auth.getSession();
+ if(session?.user){
+  currentUser=session.user;await loadProfile();setLoggedIn(currentUser);await refreshVipStatus();
+ }else setLoggedOut();
 
- openModal("archiveModal");
-};
+ sb.auth.onAuthStateChange((event,session)=>{
+  if(session?.user){
+   currentUser=session.user;setLoggedIn(currentUser);
+   if(event==="SIGNED_IN"||event==="INITIAL_SESSION")loadProfile();
+  }else setLoggedOut();
+ });
 
-window.closeArchivePlayer=function(){
- document.getElementById("archiveFrame").src="about:blank";
- closeModal("archiveModal");
-};
+ await loadCatalog();
+ const initialPage=location.hash.replace("#","")||"home";
+ openPage(initialPage);
 
-})();
+ if(location.hash.includes("type=recovery")){
+  showAuthView("updatePassword");openModal("authModal");
+ }
+}
+init();
 </script>
 </body>
+</html>
