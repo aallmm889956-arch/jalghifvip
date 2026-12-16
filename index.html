@@ -992,7 +992,9 @@ async function searchArchive(){
    return;
   }
   grid.innerHTML=allowed.map(item=>`
-   <article class="poster" onclick="playArchive('${escapeHTML(item.identifier)}','${escapeHTML(item.title||"عمل أرشيفي")}')">
+   <article class="poster" role="button" tabindex="0"
+    onclick="playArchive('${encodeURIComponent(item.identifier)}',this)"
+    onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();playArchive('${encodeURIComponent(item.identifier)}',this)}">
     <div class="art"><strong>${escapeHTML(item.title||"عمل أرشيفي")}</strong><span class="tag free">أرشيف</span></div>
     <div class="poster-info"><b>${escapeHTML(item.title||"عمل أرشيفي")}</b><small>${escapeHTML(item.year||"")}</small></div>
    </article>
@@ -1002,8 +1004,10 @@ async function searchArchive(){
   grid.innerHTML='<div class="empty">تعذر الاتصال بالمكتبة حالياً. حاول مرة أخرى.</div>';
  }
 }
-function playArchive(identifier,title){
+function playArchive(identifier,card){
+ try{identifier=decodeURIComponent(identifier);}catch(e){return;}
  if(!/^[a-zA-Z0-9_-]+$/.test(identifier))return;
+ const title=card?.querySelector(".poster-info b")?.textContent||"عمل أرشيفي";
  document.getElementById("archiveTitle").textContent=title;
  document.getElementById("archiveFrame").src="https://archive.org/embed/"+encodeURIComponent(identifier);
  document.getElementById("archivePlayer").classList.remove("hidden");
