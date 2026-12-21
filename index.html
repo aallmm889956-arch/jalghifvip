@@ -6,16 +6,15 @@
 <meta name="theme-color" content="#090711">
 <title>جلغيف VIP | عالم المشاهدة</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.15"></script>
 <style>
 :root{--bg:#090711;--panel:#141020;--panel2:#1b1529;--line:#302440;--text:#f7f2ff;--muted:#a99db8;--purple:#a855f7;--gold:#e7bd69;--danger:#ef6464}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at 80% -10%,#30134c 0,transparent 38%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
 .top{position:sticky;top:0;z-index:10;background:#0b0812ed;backdrop-filter:blur(14px);border-bottom:1px solid #ffffff12}
 .nav{max-width:1200px;margin:auto;padding:14px 20px;display:flex;align-items:center;gap:22px}
-.logo{font-size:25px;font-weight:900;white-space:nowrap;color:#fff}
-.logo b{color:var(--gold)}
+.logo{font-size:25px;font-weight:900;white-space:nowrap;color:#fff}.logo b{color:var(--gold)}
 .links{display:flex;gap:8px;flex:1;flex-wrap:wrap}
 .links button,.ghost{border:0;background:transparent;color:#c9bfd4;padding:10px 12px;border-radius:10px}
 .links button.active,.links button:hover,.ghost:hover{background:#ffffff12;color:white}
@@ -30,35 +29,28 @@ button{cursor:pointer}
 .primary{border:0;background:linear-gradient(120deg,#b35cf7,#7834bd);color:white;padding:12px 20px;border-radius:12px;font-weight:bold}
 .secondary{border:1px solid var(--line);background:#21182d;color:white;padding:11px 16px;border-radius:12px}
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 16px}
-.section-head h2{font-size:21px;margin:0}
-.muted{color:var(--muted);font-size:13px}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
-.search{flex:1;min-width:190px}
+.section-head h2{font-size:21px;margin:0}.muted{color:var(--muted);font-size:13px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}.search{flex:1;min-width:190px}
 .field{width:100%;background:#100c18;border:1px solid var(--line);color:white;padding:12px 14px;border-radius:11px;outline:none}
-.field:focus{border-color:var(--purple)}
-select.field{min-width:145px}
+.field:focus{border-color:var(--purple)}select.field{min-width:145px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
 .card{background:var(--panel);border:1px solid #ffffff10;border-radius:16px;overflow:hidden;cursor:pointer;transition:.2s}
 .card:hover{transform:translateY(-4px);border-color:#9251c9}
 .poster{height:225px;background:linear-gradient(145deg,#39204e,#171020);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
-.poster img{width:100%;height:100%;object-fit:cover}
-.poster .placeholder{font-size:42px;color:#e7bd69;font-weight:900}
+.poster img{width:100%;height:100%;object-fit:cover}.poster .placeholder{font-size:42px;color:#e7bd69;font-weight:900}
 .tag{position:absolute;top:10px;right:10px;background:#090711c9;border:1px solid #ffffff22;padding:5px 8px;border-radius:8px;font-size:11px}
-.card-info{padding:12px}
-.card-info h3{font-size:15px;margin:0 0 7px}
-.card-info p{font-size:12px;color:var(--muted);margin:0;line-height:1.6}
+.card-info{padding:12px}.card-info h3{font-size:15px;margin:0 0 7px}.card-info p{font-size:12px;color:var(--muted);margin:0;line-height:1.6}
 .empty{padding:35px;text-align:center;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:16px;grid-column:1/-1}
-.hidden{display:none!important}
-.page{display:none}
-.page.active{display:block}
+.hidden{display:none!important}.page{display:none}.page.active{display:block}
 .detail{display:grid;grid-template-columns:230px 1fr;gap:25px;background:var(--panel);padding:22px;border:1px solid #ffffff12;border-radius:20px}
 .detail-poster{width:100%;height:310px;object-fit:cover;border-radius:14px;background:#291638}
 .detail h1{margin-top:5px}
 .episodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:15px}
 .episode{background:#21182d;border:1px solid var(--line);color:white;padding:13px;border-radius:10px}
 .episode:hover{border-color:var(--purple)}
-.player-box{background:#000;border-radius:16px;overflow:hidden;margin-top:18px;aspect-ratio:16/9}
-.player-box iframe,.player-box video{width:100%;height:100%;border:0}
+.player-box{background:#000;border-radius:16px;overflow:hidden;margin-top:18px;aspect-ratio:16/9;position:relative}
+.player-box iframe,.player-box video{width:100%;height:100%;border:0;display:block}
+.player-message{position:absolute;bottom:8px;right:8px;left:8px;background:#171020e8;padding:8px;border-radius:8px;font-size:12px;color:#fff;pointer-events:none}
 .notice{background:#21182d;border:1px solid #49335d;color:#d8c9e5;padding:13px 15px;border-radius:12px;font-size:13px;line-height:1.8;margin:18px 0}
 .admin{max-width:760px;background:var(--panel);border:1px solid var(--line);padding:22px;border-radius:18px}
 .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -72,24 +64,19 @@ select.field{min-width:145px}
 .danger{color:#ff9b9b}
 .footer{border-top:1px solid #ffffff12;color:var(--muted);text-align:center;padding:24px;font-size:12px;margin-top:45px}
 .modal{position:fixed;inset:0;background:#000b;z-index:30;display:none;align-items:center;justify-content:center;padding:18px}
-.modal.show{display:flex}
-.modal-inner{width:min(900px,100%);background:#100c18;border:1px solid var(--line);border-radius:18px;padding:18px}
+.modal.show{display:flex}.modal-inner{width:min(900px,100%);background:#100c18;border:1px solid var(--line);border-radius:18px;padding:18px}
 .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .close{border:0;background:#2a2035;color:white;border-radius:9px;padding:8px 12px}
 .authbox{max-width:760px;background:var(--panel);border:1px solid var(--line);padding:22px;border-radius:18px;margin-bottom:18px}
-.authrow{display:flex;gap:10px;flex-wrap:wrap}
-.authrow input{flex:1;min-width:220px}
+.authrow{display:flex;gap:10px;flex-wrap:wrap}.authrow input{flex:1;min-width:220px}
+.status{font-size:13px;margin-top:10px;line-height:1.8}
+.status.ok{color:#8de0a5}.status.bad{color:#ff9999}
 @media(max-width:700px){
-.nav{gap:8px;flex-wrap:wrap}
-.links{order:3;flex-basis:100%;overflow:auto;flex-wrap:nowrap}
-.links button{white-space:nowrap}
-.hero{padding:25px;min-height:260px}
-.detail{grid-template-columns:1fr}
-.detail-poster{height:260px;max-width:200px}
-.formgrid{grid-template-columns:1fr}
-.formgrid .wide{grid-column:auto}
-.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.poster{height:190px}
+.nav{gap:8px;flex-wrap:wrap}.links{order:3;flex-basis:100%;overflow:auto;flex-wrap:nowrap}
+.links button{white-space:nowrap}.hero{padding:25px;min-height:260px}
+.detail{grid-template-columns:1fr}.detail-poster{height:260px;max-width:200px}
+.formgrid{grid-template-columns:1fr}.formgrid .wide{grid-column:auto}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.poster{height:190px}
 }
 </style>
 </head>
@@ -104,6 +91,7 @@ select.field{min-width:145px}
 </div>
 <button class="admin-open" data-page="admin">لوحة الإدارة</button>
 </nav></header>
+
 <main class="wrap">
 <section id="home" class="page active">
 <div class="hero"><div class="hero-content">
@@ -121,10 +109,12 @@ select.field{min-width:145px}
 <div class="section-head"><h2>أضيف حديثاً</h2><span class="muted" id="countLabel"></span></div>
 <div id="homeGrid" class="grid"></div>
 </section>
+
 <section id="series" class="page"><div class="section-head"><h2>المسلسلات العربية</h2><span class="muted">مكتبتك الخاصة</span></div><div id="seriesGrid" class="grid"></div></section>
 <section id="movies" class="page"><div class="section-head"><h2>الأفلام العربية</h2></div><div id="moviesGrid" class="grid"></div></section>
 <section id="favorites" class="page"><div class="section-head"><h2>مفضلتي</h2></div><div id="favoritesGrid" class="grid"></div></section>
 <section id="detail" class="page"><button class="ghost" onclick="go('series')">← رجوع للمكتبة</button><div id="detailContent"></div></section>
+
 <section id="admin" class="page">
 <div class="section-head"><h2>لوحة إدارة المحتوى</h2><span class="muted" id="adminStatus">تحقق من تسجيل الدخول</span></div>
 <div id="loginBox" class="authbox">
@@ -136,12 +126,14 @@ select.field{min-width:145px}
 </div>
 <p id="authMessage" class="muted"></p>
 </div>
+
 <div id="adminTools" class="hidden">
-<div class="notice">المحتوى يُحفظ في Supabase ويظهر للزوار من أجهزتهم. لا تضف إلا روابط وصوراً لديك تصريح بعرضها.</div>
+<div class="notice">أضف روابط الفيديو التي لديك تصريح بعرضها. استخدم زر اختبار الفيديو لمعاينة الرابط قبل نشره. الاختبار لا يتجاوز قيود الحماية التي يضعها مزوّد الفيديو.</div>
 <div class="admin-actions" style="margin-bottom:15px">
 <button class="secondary" onclick="signOut()">تسجيل الخروج</button>
 <button class="secondary" onclick="loadWorks()">تحديث المكتبة</button>
 </div>
+
 <div class="admin">
 <h3>إضافة مسلسل أو فيلم</h3>
 <div class="formgrid">
@@ -151,10 +143,16 @@ select.field{min-width:145px}
 <div><label>سنة الإنتاج</label><input id="fYear" class="field" placeholder="2026"></div>
 <div class="wide"><label>رابط صورة الغلاف (اختياري)</label><input id="fPoster" class="field" placeholder="https://..."></div>
 <div class="wide"><label>وصف العمل</label><textarea id="fDesc" class="field" placeholder="نبذة قصيرة عن العمل"></textarea></div>
-<div class="wide"><label>رابط المشاهدة (فيلم أو الحلقة الأولى)</label><input id="fUrl" class="field" placeholder="رابط فيديو مباشر أو رابط تضمين رسمي"></div>
+<div class="wide"><label>رابط المشاهدة (فيلم أو الحلقة الأولى)</label><input id="fUrl" class="field" placeholder="رابط MP4 أو M3U8 أو YouTube أو Vimeo"></div>
 </div>
-<div class="admin-actions"><button class="primary" onclick="addWork()">حفظ العمل</button><button class="secondary" onclick="clearForm()">مسح الحقول</button></div>
+<div class="admin-actions">
+<button class="secondary" onclick="testInput('fUrl','معاينة رابط العمل')">اختبار الفيديو</button>
+<button class="primary" onclick="addWork()">حفظ العمل</button>
+<button class="secondary" onclick="clearForm()">مسح الحقول</button>
 </div>
+<p id="workTestStatus" class="status"></p>
+</div>
+
 <div class="section-head"><h2>إدارة الحلقات</h2></div>
 <div class="admin">
 <h3>إضافة حلقة لمسلسل موجود</h3>
@@ -163,22 +161,29 @@ select.field{min-width:145px}
 <div><label>اسم الحلقة أو رقمها</label><input id="epTitle" class="field" placeholder="مثال: الحلقة 1"></div>
 <div class="wide"><label>رابط تشغيل الحلقة</label><input id="epUrl" class="field" placeholder="https://..."></div>
 </div>
-<div class="admin-actions"><button class="primary" onclick="addEpisode()">إضافة الحلقة</button></div>
+<div class="admin-actions">
+<button class="secondary" onclick="testInput('epUrl','معاينة الحلقة')">اختبار الحلقة</button>
+<button class="primary" onclick="addEpisode()">إضافة الحلقة</button>
+</div>
+<p id="episodeTestStatus" class="status"></p>
 <div id="episodeAdminList" style="margin-top:15px"></div>
 </div>
+
 <div class="section-head"><h2>الأعمال المضافة</h2></div>
 <div id="adminList" class="admin"></div>
 </div>
 </section>
 <div class="footer">©️ جلغيف VIP — منصة عرض للمحتوى المصرّح به</div>
 </main>
+
 <div class="modal" id="playerModal">
 <div class="modal-inner">
 <div class="modal-head"><strong id="playerTitle">مشاهدة</strong><button class="close" onclick="closePlayer()">إغلاق ✕</button></div>
 <div class="player-box" id="playerBox"></div>
-<p class="muted">إذا لم يعمل الرابط، تأكد أنه رابط تشغيل مباشر أو رابط تضمين يسمح به مصدر الفيديو.</p>
+<p id="playerStatus" class="muted">إذا لم يعمل الرابط، قد يمنع مزوّد الفيديو التضمين أو قد يكون الرابط غير صالح.</p>
 </div>
 </div>
+
 <script>
 const SUPABASE_URL='https://bbtoszmvhcziwuctreth.supabase.co';
 const SUPABASE_KEY='sb_publishable_SsMNrvHJ-3TGWKLBjdxmGw_cv9Pdf6O';
@@ -186,16 +191,57 @@ const ADMIN_EMAIL='aallmm889956@gmail.com';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const FAV='jalghifi_vip_favorites_v1';
 let works=[],favorites=JSON.parse(localStorage.getItem(FAV)||'[]'),session=null;
+let activeHls=null;
 
 function saveFav(){localStorage.setItem(FAV,JSON.stringify(favorites));}
 function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function mapTitle(r){return{id:String(r.id),dbid:r.id,title:r.title,type:r.content_type,genre:r.genre||'عربي',year:r.release_year||'',poster:r.poster_url||'',desc:r.description||'',url:r.video_url||'',episodes:[]};}
-
+function validUrl(value){
+ try{const u=new URL(value.trim());return u.protocol==='https:'||u.protocol==='http:';}catch{return false;}
+}
+function normalizeVideoUrl(value){
+ const raw=value.trim();
+ if(!validUrl(raw))return null;
+ try{
+  const u=new URL(raw),host=u.hostname.replace(/^www\./,'');
+  if(host==='youtu.be'){
+   const id=u.pathname.split('/').filter(Boolean)[0];
+   return id?'https://www.youtube.com/embed/'+encodeURIComponent(id):null;
+  }
+  if(host==='youtube.com'||host==='m.youtube.com'||host==='youtube-nocookie.com'){
+   if(u.pathname==='/watch'){
+    const id=u.searchParams.get('v');
+    return id?'https://www.youtube.com/embed/'+encodeURIComponent(id):null;
+   }
+   if(u.pathname.startsWith('/shorts/')){
+    const id=u.pathname.split('/')[2];
+    return id?'https://www.youtube.com/embed/'+encodeURIComponent(id):null;
+   }
+   if(u.pathname.startsWith('/embed/'))return raw;
+  }
+  if(host==='vimeo.com'){
+   const id=u.pathname.split('/').filter(Boolean).pop();
+   return id&&/^\d+$/.test(id)?'https://player.vimeo.com/video/'+id:null;
+  }
+  if(host==='player.vimeo.com')return raw;
+  return raw;
+ }catch{return null;}
+}
+function videoKind(url){
+ const u=url.toLowerCase().split('?')[0];
+ if(/\.(mp4|webm|ogg)$/.test(u))return 'video';
+ if(/\.m3u8$/.test(u))return 'hls';
+ if(/youtube\.com\/embed|player\.vimeo\.com\/video/.test(u))return 'embed';
+ return 'iframe';
+}
+function setStatus(id,message,ok){
+ const el=document.getElementById(id);if(!el)return;
+ el.textContent=message;el.className='status '+(ok?'ok':'bad');
+}
 async function loadWorks(){
  const {data:titles,error}=await db.from('gvip_titles').select('*').eq('is_published',true).order('created_at',{ascending:false});
  if(error){console.error(error);alert('تعذر تحميل المكتبة: '+error.message);return;}
- const ids=(titles||[]).map(x=>x.id);
- let eps=[];
+ const ids=(titles||[]).map(x=>x.id);let eps=[];
  if(ids.length){
   const res=await db.from('gvip_episodes').select('*').in('title_id',ids).order('episode_number');
   if(res.error){alert('تعذر تحميل الحلقات: '+res.error.message);return;}
@@ -203,16 +249,12 @@ async function loadWorks(){
  }
  works=(titles||[]).map(mapTitle);
  eps.forEach(e=>{
-  let w=works.find(x=>x.dbid===e.title_id);
+  const w=works.find(x=>x.dbid===e.title_id);
   if(w)w.episodes.push({id:e.id,title:e.episode_title,url:e.video_url,number:e.episode_number});
  });
- renderHomeSearch();
- renderGrid('seriesGrid','series');
- renderGrid('moviesGrid','movie');
- renderFavorites();
+ renderHomeSearch();renderGrid('seriesGrid','series');renderGrid('moviesGrid','movie');renderFavorites();
  if(session)renderAdmin();
 }
-
 function go(id){
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  document.getElementById(id).classList.add('active');
@@ -227,64 +269,96 @@ function go(id){
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 
 function card(w){
- let img=w.poster?`<img src="${safe(w.poster)}" alt="" onerror="this.remove()">`:`<div class="placeholder">VIP</div>`;
+ const img=w.poster?`<img src="${safe(w.poster)}" alt="" onerror="this.remove()">`:`<div class="placeholder">VIP</div>`;
  return `<article class="card" onclick="openWork('${w.id}')"><div class="poster">${img}<span class="tag">${w.type==='series'?'مسلسل':'فيلم'}</span></div><div class="card-info"><h3>${safe(w.title)}</h3><p>${safe(w.genre)} ${w.year?'• '+safe(w.year):''}</p></div></article>`;
 }
 function renderGrid(target,type){
- let arr=works.filter(w=>w.type===type);
+ const arr=works.filter(w=>w.type===type);
  document.getElementById(target).innerHTML=arr.length?arr.map(card).join(''):'<div class="empty">لا توجد أعمال منشورة حالياً.</div>';
 }
 function renderHomeSearch(){
- let q=(document.getElementById('homeSearch')?.value||'').trim().toLowerCase();
- let t=document.getElementById('homeType')?.value||'all';
- let arr=works.filter(w=>(t==='all'||w.type===t)&&(`${w.title} ${w.genre} ${w.desc}`).toLowerCase().includes(q));
+ const q=(document.getElementById('homeSearch')?.value||'').trim().toLowerCase();
+ const t=document.getElementById('homeType')?.value||'all';
+ const arr=works.filter(w=>(t==='all'||w.type===t)&&(`${w.title} ${w.genre} ${w.desc}`).toLowerCase().includes(q));
  document.getElementById('homeGrid').innerHTML=arr.length?arr.map(card).join(''):'<div class="empty">ما لقينا نتائج حالياً.</div>';
  document.getElementById('countLabel').textContent=arr.length+' عمل';
 }
 function renderFavorites(){
- let arr=works.filter(w=>favorites.includes(w.id));
+ const arr=works.filter(w=>favorites.includes(w.id));
  document.getElementById('favoritesGrid').innerHTML=arr.length?arr.map(card).join(''):'<div class="empty">لم تضف أي عمل للمفضلة بعد.</div>';
 }
-
 function openWork(id){
- let w=works.find(x=>x.id===id);
- if(!w)return;
- go('detail');
- let fav=favorites.includes(id);
+ const w=works.find(x=>x.id===id);if(!w)return;
+ go('detail');const fav=favorites.includes(id);
  document.getElementById('detailContent').innerHTML=`
  <div class="detail">
-  <div>${w.poster?`<img class="detail-poster" src="${safe(w.poster)}">`:`<div class="detail-poster" style="display:grid;place-items:center;color:#e7bd69;font-size:40px">VIP</div>`}</div>
-  <div>
-   <span class="eyebrow">${w.type==='series'?'مسلسل':'فيلم'} • ${safe(w.genre)}</span>
-   <h1>${safe(w.title)}</h1>
-   <p class="muted">${safe(w.year)}</p>
-   <p style="line-height:2;color:#d7cddd">${safe(w.desc||'لا يوجد وصف لهذا العمل.')}</p>
-   <button class="secondary" onclick="toggleFav('${id}')">${fav?'إزالة من المفضلة':'☆ أضف للمفضلة'}</button>
-   ${w.type==='series'?`<h3>الحلقات</h3><div class="episodes">${w.episodes.map((e,i)=>`<button class="episode" onclick="playUrl('${encodeURIComponent(e.url)}','${safe(w.title)} - ${safe(e.title||('الحلقة '+(i+1)))}')">${safe(e.title||('الحلقة '+(i+1)))}</button>`).join('')||'<p class="muted">لا توجد حلقات منشورة.</p>'}</div>`:''}
-   <div style="margin-top:15px">${w.url?`<button class="primary" onclick="playUrl('${encodeURIComponent(w.url)}','${safe(w.title)}')">▶️ مشاهدة الآن</button>`:''}</div>
-  </div>
- </div>`;
+ <div>${w.poster?`<img class="detail-poster" src="${safe(w.poster)}" alt="">`:`<div class="detail-poster" style="display:grid;place-items:center;color:#e7bd69;font-size:40px">VIP</div>`}</div>
+ <div>
+ <span class="eyebrow">${w.type==='series'?'مسلسل':'فيلم'} • ${safe(w.genre)}</span>
+ <h1>${safe(w.title)}</h1><p class="muted">${safe(w.year)}</p>
+ <p style="line-height:2;color:#d7cddd">${safe(w.desc||'لا يوجد وصف لهذا العمل.')}</p>
+ <button class="secondary" onclick="toggleFav('${id}')">${fav?'إزالة من المفضلة':'☆ أضف للمفضلة'}</button>
+ ${w.type==='series'?`<h3>الحلقات</h3><div class="episodes">${w.episodes.map((e,i)=>`<button class="episode" onclick="playUrl('${encodeURIComponent(e.url)}','${safe(w.title)} - ${safe(e.title||('الحلقة '+(i+1)))}')">${safe(e.title||('الحلقة '+(i+1)))}</button>`).join('')||'<p class="muted">لا توجد حلقات منشورة.</p>'}</div>`:''}
+ <div style="margin-top:15px">${w.url?`<button class="primary" onclick="playUrl('${encodeURIComponent(w.url)}','${safe(w.title)}')">▶️ مشاهدة الآن</button>`:''}</div>
+ </div></div>`;
 }
 function toggleFav(id){
  favorites.includes(id)?favorites=favorites.filter(x=>x!==id):favorites.push(id);
  saveFav();openWork(id);
 }
-function playUrl(encoded,title){
- let url=decodeURIComponent(encoded);
- if(!/^https?:\/\//i.test(url)){alert('الرابط غير صالح.');return;}
- let box=document.getElementById('playerBox');
+function clearPlayer(){
+ if(activeHls){activeHls.destroy();activeHls=null;}
+ const box=document.getElementById('playerBox');if(box)box.innerHTML='';
+}
+function showPlayer(url,title){
+ clearPlayer();
+ const box=document.getElementById('playerBox');
+ const status=document.getElementById('playerStatus');
  document.getElementById('playerTitle').textContent=title;
- let isEmbed=/youtube\.com\/embed\/|youtu\.be\/|vimeo\.com\/video\//i.test(url);
- if(isEmbed)box.innerHTML=`<iframe src="${safe(url)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
- else if(/\.(mp4|webm|ogg)(\?.*)?$/i.test(url))box.innerHTML=`<video controls autoplay playsinline src="${safe(url)}"></video>`;
- else box.innerHTML=`<iframe src="${safe(url)}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
  document.getElementById('playerModal').classList.add('show');
+ const kind=videoKind(url);
+ if(kind==='video'){
+  const v=document.createElement('video');
+  v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='metadata';v.src=url;
+  v.onerror=()=>{status.textContent='تعذر تحميل الفيديو. تحقق من الرابط أو صلاحية الوصول.';status.className='status bad';};
+  v.oncanplay=()=>{status.textContent='تم تحميل الفيديو ويمكن تشغيله.';status.className='status ok';};
+  box.appendChild(v);
+ }else if(kind==='hls'){
+  const v=document.createElement('video');v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='metadata';box.appendChild(v);
+  if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=url;}
+  else if(window.Hls&&Hls.isSupported()){
+   activeHls=new Hls();activeHls.loadSource(url);activeHls.attachMedia(v);
+   activeHls.on(Hls.Events.ERROR,(_event,data)=>{
+    if(data.fatal){status.textContent='تعذر تشغيل بث HLS. قد يكون الرابط منتهيًا أو محميًا.';status.className='status bad';}
+   });
+  }else{status.textContent='هذا المتصفح لا يدعم صيغة HLS.';status.className='status bad';}
+ }else{
+  const frame=document.createElement('iframe');
+  frame.src=url;frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+  frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';
+  box.appendChild(frame);
+  status.textContent='تم فتح مشغل المصدر. إذا ظهرت صفحة فارغة فقد يمنع المصدر التضمين داخل المواقع.';
+  status.className='muted';
+ }
+}
+function playUrl(encoded,title){
+ const url=decodeURIComponent(encoded);
+ const normalized=normalizeVideoUrl(url);
+ if(!normalized){alert('الرابط غير صالح.');return;}
+ showPlayer(normalized,title);
 }
 function closePlayer(){
- document.getElementById('playerModal').classList.remove('show');
- document.getElementById('playerBox').innerHTML='';
+ document.getElementById('playerModal').classList.remove('show');clearPlayer();
 }
-
+async function testInput(inputId,label){
+ const input=document.getElementById(inputId),raw=input.value.trim();
+ const statusId=inputId==='fUrl'?'workTestStatus':'episodeTestStatus';
+ if(!raw){setStatus(statusId,'أدخل رابط الفيديو أولاً.',false);return;}
+ const url=normalizeVideoUrl(raw);
+ if(!url){setStatus(statusId,'الرابط غير صالح. تأكد من كتابته بشكل صحيح.',false);return;}
+ setStatus(statusId,'جارٍ فتح المعاينة... إذا كان الرابط صالحًا ستظهر نافذة المشغل.',true);
+ showPlayer(url,label);
+}
 async function sendLogin(){
  const email=document.getElementById('adminEmail').value.trim().toLowerCase();
  const msg=document.getElementById('authMessage');
@@ -312,34 +386,39 @@ function requireAdmin(){
  if(!session||session.user?.email?.toLowerCase()!==ADMIN_EMAIL){alert('سجّل دخول المدير أولاً.');return false;}
  return true;
 }
-function clearForm(){['fTitle','fYear','fPoster','fDesc','fUrl'].forEach(id=>document.getElementById(id).value='');}
-
+function clearForm(){
+ ['fTitle','fYear','fPoster','fDesc','fUrl'].forEach(id=>document.getElementById(id).value='');
+ document.getElementById('workTestStatus').textContent='';
+}
 async function addWork(){
  if(!requireAdmin())return;
- let title=document.getElementById('fTitle').value.trim();
- let type=document.getElementById('fType').value;
- let url=document.getElementById('fUrl').value.trim();
+ const title=document.getElementById('fTitle').value.trim();
+ const type=document.getElementById('fType').value;
+ const rawUrl=document.getElementById('fUrl').value.trim();
+ const url=rawUrl?normalizeVideoUrl(rawUrl):null;
  if(!title){alert('اكتب اسم العمل أولاً.');return;}
- if(url&&!/^https?:\/\//i.test(url)){alert('رابط المشاهدة يجب أن يبدأ بـ https:// أو http://');return;}
+ if(rawUrl&&!url){alert('رابط المشاهدة غير صالح.');return;}
+ const poster=document.getElementById('fPoster').value.trim();
+ if(poster&&!validUrl(poster)){alert('رابط صورة الغلاف غير صالح.');return;}
  const row={
   title,content_type:type,genre:document.getElementById('fGenre').value,
   release_year:document.getElementById('fYear').value.trim()||null,
-  poster_url:document.getElementById('fPoster').value.trim()||null,
+  poster_url:poster||null,
   description:document.getElementById('fDesc').value.trim()||null,
-  video_url:url||null,is_published:true
+  video_url:url,is_published:true
  };
  const {error}=await db.from('gvip_titles').insert(row);
  if(error){alert('فشل الحفظ: '+error.message);return;}
- clearForm();await loadWorks();alert('تم نشر العمل وحفظه في قاعدة البيانات.');
+ clearForm();await loadWorks();alert('تم حفظ العمل ونشره.');
 }
-
 async function addEpisode(){
  if(!requireAdmin())return;
- let id=Number(document.getElementById('epWork').value);
- let title=document.getElementById('epTitle').value.trim();
- let url=document.getElementById('epUrl').value.trim();
+ const id=Number(document.getElementById('epWork').value);
+ const title=document.getElementById('epTitle').value.trim();
+ const rawUrl=document.getElementById('epUrl').value.trim();
+ const url=normalizeVideoUrl(rawUrl);
  if(!id){alert('اختر مسلسلًا منشورًا.');return;}
- if(!url||!/^https?:\/\//i.test(url)){alert('أدخل رابط تشغيل صحيح يبدأ بـ https:// أو http://');return;}
+ if(!url){alert('أدخل رابط تشغيل صحيح يبدأ بـ http:// أو https://');return;}
  const {data:existing,error:readError}=await db.from('gvip_episodes').select('episode_number').eq('title_id',id).order('episode_number',{ascending:false}).limit(1);
  if(readError){alert('تعذر التحقق من رقم الحلقة: '+readError.message);return;}
  const number=(existing?.[0]?.episode_number||0)+1;
@@ -348,15 +427,13 @@ async function addEpisode(){
   episode_number:number,season_number:1,video_url:url
  });
  if(error){alert('فشل حفظ الحلقة: '+error.message);return;}
- document.getElementById('epTitle').value='';
- document.getElementById('epUrl').value='';
- await loadWorks();alert('تمت إضافة الحلقة إلى قاعدة البيانات.');
+ document.getElementById('epTitle').value='';document.getElementById('epUrl').value='';
+ document.getElementById('episodeTestStatus').textContent='';
+ await loadWorks();alert('تمت إضافة الحلقة.');
 }
-
 function renderEpisodeAdmin(){
- let el=document.getElementById('episodeAdminList');
- if(!el)return;
- let rows=works.filter(w=>w.type==='series').flatMap(w=>w.episodes.map(e=>`<div class="rowitem"><span>${safe(w.title)} — ${safe(e.title)}</span><button class="smallbtn danger" onclick="deleteEpisode('${e.id}')">حذف الحلقة</button></div>`));
+ const el=document.getElementById('episodeAdminList');if(!el)return;
+ const rows=works.filter(w=>w.type==='series').flatMap(w=>w.episodes.map(e=>`<div class="rowitem"><span>${safe(w.title)} — ${safe(e.title)}</span><button class="smallbtn danger" onclick="deleteEpisode('${e.id}')">حذف الحلقة</button></div>`));
  el.innerHTML=rows.length?rows.join(''):'<p class="muted">لا توجد حلقات مضافة بعد.</p>';
 }
 async function deleteEpisode(id){
@@ -371,10 +448,10 @@ async function deleteWork(id){
  if(error){alert('فشل الحذف: '+error.message);return;}
  await loadWorks();
 }
-
 document.getElementById('playerModal').addEventListener('click',e=>{
  if(e.target.id==='playerModal')closePlayer();
 });
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayer();});
 db.auth.onAuthStateChange((_event,newSession)=>{
  session=newSession;
  renderAdmin();
