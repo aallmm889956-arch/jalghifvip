@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090711"><title>مستورد جلغيف VIP</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#090711;--panel:#141020;--line:#302440;--text:#f7f2ff;--muted:#a99db8;--purple:#a855f7;--gold:#e7bd69;--ok:#8de0a5;--bad:#ff9999}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#30134c 0,transparent 38%),var(--bg);color:var(--text);font:15px Tahoma,Arial,sans-serif;min-height:100vh}
+main{max-width:900px;margin:35px auto;padding:0 16px 50px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;margin:16px 0}h1{margin:0 0 8px}h2{font-size:19px}.muted{color:var(--muted);line-height:1.8}.field{width:100%;background:#100c18;border:1px solid var(--line);color:white;padding:12px;border-radius:10px;margin:7px 0 14px;font:inherit}textarea.field{min-height:260px;resize:vertical;direction:ltr;text-align:left;font:13px ui-monospace,monospace}.btn{border:0;border-radius:10px;padding:12px 17px;background:linear-gradient(120deg,#b35cf7,#7834bd);color:#fff;font-weight:bold;cursor:pointer}.btn.alt{background:#21182d;border:1px solid var(--line)}.btn:disabled{opacity:.5;cursor:not-allowed}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.status{white-space:pre-wrap;line-height:1.8;margin-top:12px}.ok{color:var(--ok)}.bad{color:var(--bad)}.hidden{display:none!important}.item{padding:10px 0;border-bottom:1px solid var(--line)}code{color:var(--gold)}
+</style></head><body><main>
+<h1>جلغيف <span style="color:var(--gold)">VIP</span> — مستورد المحتوى</h1>
+<p class="muted">أداة استيراد جماعي للأعمال والحلقات المصرّح لك بإضافتها. تحفظ البيانات مباشرة في قاعدة بيانات موقعك الحالية.</p>
+<section class="panel" id="loginPanel"><h2>دخول المدير</h2><p class="muted">استخدم بريد المدير نفسه الموجود في موقع جلغيف VIP.</p><input class="field" id="email" type="email" value="aallmm889956@gmail.com" placeholder="البريد الإلكتروني"><button class="btn" id="loginBtn">إرسال رابط الدخول</button><div id="loginStatus" class="status"></div></section>
+<section class="panel hidden" id="appPanel"><div class="row" style="justify-content:space-between"><h2>استيراد قائمة مسلسلات وحلقات</h2><button class="btn alt" id="logoutBtn">تسجيل الخروج</button></div>
+<p class="muted">الصق بيانات JSON من مصدر يوفّر لك تصديراً أو API مسموحاً. الأداة لا تتجاوز حماية المواقع ولا تستخرج روابط فيديو محمية. الروابط المضافة يجب أن تكون روابط تشغيل مباشرة أو روابط تضمين مسموح بها.</p>
+<label for="json">بيانات الاستيراد بصيغة JSON</label><textarea class="field" id="json" spellcheck="false">[
+  {
+    "title": "اسم المسلسل",
+    "type": "series",
+    "genre": "خليجي",
+    "year": "2026",
+    "poster": "https://example.com/poster.jpg",
+    "description": "وصف المسلسل",
+    "episodes": [
+      {"title": "الحلقة 1", "url": "https://example.com/episode-1.m3u8", "season": 1, "number": 1},
+      {"title": "الحلقة 2", "url": "https://example.com/episode-2.m3u8", "season": 1, "number": 2}
+    ]
+  }
+]</textarea>
+<div class="row"><button class="btn alt" id="checkBtn">فحص البيانات</button><button class="btn" id="importBtn">استيراد إلى موقعي</button></div><div id="status" class="status"></div><div id="preview" class="muted"></div></section>
+<section class="panel"><h2>شكل البيانات المطلوب</h2><p class="muted">كل عمل يحتاج <code>title</code> و <code>type</code> (series أو movie). الحلقات اختيارية داخل <code>episodes</code>، وكل حلقة تحتاج <code>url</code>. يمكن إضافة <code>season</code> و <code>number</code> و <code>title</code>.</p><p class="muted">مهم: GitHub Pages لا يستطيع قراءة صفحات أي موقع مباشرة بسبب قيود المتصفح (CORS). للاستيراد التلقائي من موقع معيّن نحتاج API أو موجز JSON/RSS أو وظيفة وسيطة مخصّصة لذلك المصدر.</p></section>
+</main><script>
+const SUPABASE_URL='https://bbtoszmvhcziwuctreth.supabase.co';
+const SUPABASE_KEY='sb_publishable_SsMNrvHJ-3TGWKLBjdxmGw_cv9Pdf6O';
+const ADMIN_EMAIL='aallmm889956@gmail.com';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let session=null,validated=[];
+const $=id=>document.getElementById(id);
+function message(id,text,ok){$(id).textContent=text;$(id).className='status '+(ok?'ok':'bad')}
+function isHttp(u){try{const x=new URL(u);return x.protocol==='https:'||x.protocol==='http:'}catch{return false}}
+function checkData(){try{const data=JSON.parse($('json').value);if(!Array.isArray(data)||!data.length)throw Error('يجب أن تكون البيانات قائمة JSON غير فارغة.');for(let i=0;i<data.length;i++){const w=data[i];if(!w.title||!['series','movie'].includes(w.type))throw Error(`العمل رقم ${i+1}: الاسم أو النوع غير صحيح.`);if(w.poster&&!isHttp(w.poster))throw Error(`صورة العمل ${w.title} رابطها غير صحيح.`);if(w.episodes!==undefined&&!Array.isArray(w.episodes))throw Error(`حلقات ${w.title} يجب أن تكون قائمة.`);for(let j=0;j<(w.episodes||[]).length;j++){const e=w.episodes[j];if(!isHttp(e.url))throw Error(`رابط الحلقة ${j+1} في ${w.title} غير صحيح.`)}}validated=data;$('preview').textContent=`تم الفحص: ${data.length} عمل، و${data.reduce((n,w)=>n+(w.episodes||[]).length,0)} حلقة. لن يتم الاستيراد قبل ضغط زر الاستيراد.`;message('status','البيانات سليمة.',true);return true}catch(e){validated=[];$('preview').textContent='';message('status','خطأ: '+e.message,false);return false}}
+function renderAuth(){const ok=!!session&&session.user?.email?.toLowerCase()===ADMIN_EMAIL;$('loginPanel').classList.toggle('hidden',ok);$('appPanel').classList.toggle('hidden',!ok)}
+$('loginBtn').onclick=async()=>{const email=$('email').value.trim().toLowerCase();if(email!==ADMIN_EMAIL)return message('loginStatus','هذا البريد غير مصرح له.',false);message('loginStatus','جارٍ إرسال رابط الدخول...',true);const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:location.href,shouldCreateUser:true}});message('loginStatus',error?'تعذر الإرسال: '+error.message:'تم إرسال رابط الدخول. افتح البريد من نفس الجهاز.',!error)};
+$('logoutBtn').onclick=async()=>{await db.auth.signOut();session=null;renderAuth()};
+$('checkBtn').onclick=checkData;
+$('importBtn').onclick=async()=>{if(!session||session.user?.email?.toLowerCase()!==ADMIN_EMAIL)return message('status','سجّل دخول المدير أولاً.',false);if(!checkData())return;if(!confirm(`تأكيد استيراد ${validated.length} عمل؟ سيتم إنشاء الأعمال والحلقات في قاعدة بيانات الموقع.`))return;$('importBtn').disabled=true;let done=0,eps=0,errors=[];for(const w of validated){const row={title:String(w.title).trim(),content_type:w.type,genre:w.genre||'عربي',release_year:w.year?String(w.year):null,poster_url:w.poster||null,description:w.description||null,video_url:null,is_published:true};const {data,error}=await db.from('gvip_titles').insert(row).select('id').single();if(error){errors.push(`${w.title}: ${error.message}`);continue}done++;for(let i=0;i<(w.episodes||[]).length;i++){const e=w.episodes[i];const {error:ee}=await db.from('gvip_episodes').insert({title_id:data.id,episode_title:e.title||`الحلقة ${i+1}`,episode_number:Number(e.number)||i+1,season_number:Number(e.season)||1,video_url:e.url});if(ee)errors.push(`${w.title} / ${e.title||i+1}: ${ee.message}`);else eps++}}
+$('importBtn').disabled=false;let report=`انتهى الاستيراد.\nالأعمال المحفوظة: ${done}\nالحلقات المحفوظة: ${eps}`;if(errors.length)report+='\nأخطاء:\n'+errors.join('\n');message('status',report,errors.length===0);};
+db.auth.onAuthStateChange((_e,s)=>{session=s;if(session&&session.user?.email?.toLowerCase()!==ADMIN_EMAIL){db.auth.signOut();session=null}renderAuth()});
+(async()=>{const {data}=await db.auth.getSession();session=data.session;if(session&&session.user?.email?.toLowerCase()!==ADMIN_EMAIL){await db.auth.signOut();session=null}renderAuth()})();
+</script></body></html>
